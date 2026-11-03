@@ -4,7 +4,7 @@
 		email,
 		officeHoursUrl,
 		freeSystemsUrl,
-		robloxEssayUrl,
+		politicalAdsEssayUrl,
 		contactLinks,
 		isExternal
 	} from '$lib/content';
@@ -38,10 +38,10 @@
 	<p>
 		I’m a PhD Fellow at the
 		<a href={freeSystemsUrl} target="_blank" rel="noopener noreferrer">Free Systems Lab</a>, housed
-		at Stanford GSB and the Hoover Institution, where I study agentic systems, AI governance, and
-		digital economies. Here’s
-		<a href={robloxEssayUrl} target="_blank" rel="noopener noreferrer">a piece</a> on how poor
-		incentive design turned Roblox into a digital casino.
+		at Stanford GSB and the Hoover Institution, where I study AI governance and digital economies.
+		Here’s
+		<a href={politicalAdsEssayUrl} target="_blank" rel="noopener noreferrer">a piece</a> on what
+		political advertising might come to look like in the age of AI.
 	</p>
 	<p>
 		You can learn more about me in my <a href="/readme">README</a> and <a href="/cv">CV</a>.

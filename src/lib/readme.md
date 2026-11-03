@@ -1,6 +1,6 @@
 I study climate politics because I believe it is characterized by some of the most pressing coordination problems of our time. Many of the most interesting puzzles in political science and economics can be illustrated by climate change. Right now I am interested in how actors form climate policy preferences, from local communities faced with clean energy projects to countries seeking to form climate agreements.
 
-I am very optimistic about the use of AI in research. I think it opens up new opportunities for data collection and coding, and drops the barrier to entry to data analysis. I like when people use their own brains to write about the work they’ve done with AI, and I probably won’t read or give feedback on anything that is AI-written.
+I use AI intensively in my work and believe it will revolutionize the social sciences. However, AI writing is competent but lifeless, and you can be assured that my written output is done by hand (for better or for worse).
 
 I try to hold my views loosely. If I ever write or say something you think is incorrect, please reach out to me and let me know.
 

@@ -2,7 +2,8 @@
 
 export const freeSystemsUrl = 'https://freesystems.substack.com/';
 
-export const robloxEssayUrl = 'https://freesystems.substack.com/p/inside-the-roblox-casino';
+export const politicalAdsEssayUrl =
+	'https://freesystems.substack.com/p/building-a-fully-automated-political';
 
 export const email = 'bohrnsen@umich.edu';
 
