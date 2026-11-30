@@ -1,93 +1,25 @@
 <script>
 	import Seo from '$lib/components/Seo.svelte';
-	import {
-		email,
-		officeHoursUrl,
-		freeSystemsUrl,
-		politicalAdsEssayUrl,
-		contactLinks,
-		isExternal
-	} from '$lib/content';
+	import { email, officeHoursUrl, freeSystemsUrl } from '$lib/content';
 </script>
 
 <Seo
-	description="PhD student in Public Policy and Political Science at the University of Michigan, working on political economy and political behavior."
+	description="PhD Fellow at Stanford’s Free Systems Lab and PhD student at the University of Michigan studying how AI agents impact political institutions."
 />
 
-<header>
-	<h1>Branden Bohrnsen</h1>
-	<ul class="contact">
-		{#each contactLinks as link}
-			{@const external = isExternal(link.href)}
-			<li>
-				<a
-					href={link.href}
-					target={external ? '_blank' : undefined}
-					rel={external ? 'noopener noreferrer' : undefined}>{link.label}</a
-				>
-			</li>
-		{/each}
-	</ul>
-</header>
+<p>
+	Hello! I study how AI agents impact political institutions using
+	<span class="nowrap">large-scale</span> data and experiments.
+</p>
 
-<div class="bio">
-	<p>
-		Welcome! I’m a PhD student in Public Policy and Political Science at the University of
-		Michigan, working on political economy and political behavior.
-	</p>
-	<p>
-		I’m a PhD Fellow at the
-		<a href={freeSystemsUrl} target="_blank" rel="noopener noreferrer">Free Systems Lab</a>, housed
-		at Stanford GSB and the Hoover Institution, where I study AI governance and digital economies.
-		Here’s
-		<a href={politicalAdsEssayUrl} target="_blank" rel="noopener noreferrer">a piece</a> on what
-		political advertising might come to look like in the age of AI.
-	</p>
-	<p>
-		You can learn more about me in my <a href="/readme">README</a> and <a href="/cv">CV</a>.
-	</p>
-	<p>
-		You can sign up for office hours
-		<a href={officeHoursUrl} target="_blank" rel="noopener noreferrer">here</a>
-		(Thursdays 1–3pm).
-	</p>
-	<p>
-		To echo many other people’s standing invitations: I love talking about research and learning
-		from people, so please feel free to email: <a href="mailto:{email}">{email}</a>.
-	</p>
-	<p>Go Blue!</p>
-</div>
+<p>
+	I’m a PhD Fellow at
+	<a href={freeSystemsUrl} target="_blank" rel="noopener noreferrer">Free Systems</a> (Stanford GSB
+	&amp; Hoover Institution) and a PhD student at the University of Michigan’s Ford School of Public
+	Policy.
+</p>
 
-<style>
-	header {
-		margin: var(--sp-7) 0 var(--sp-6);
-	}
-
-	h1 {
-		font-size: var(--fs-name);
-		line-height: 1.05;
-		letter-spacing: -0.01em;
-	}
-
-	.contact {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 var(--sp-4);
-		list-style: none;
-		margin: var(--sp-3) 0 0;
-		padding: 0;
-		font-size: var(--fs-small);
-	}
-
-	.bio {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-4);
-	}
-
-	@media (max-width: 600px) {
-		header {
-			margin-top: var(--sp-5);
-		}
-	}
-</style>
+<p>
+	Feel free to reach out and say hi. You can <a href="mailto:{email}">email me</a> or
+	<a href={officeHoursUrl} target="_blank" rel="noopener noreferrer">book time to chat</a>.
+</p>

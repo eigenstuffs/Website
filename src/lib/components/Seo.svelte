@@ -12,7 +12,7 @@
 	const SITE = 'Branden Bohrnsen';
 	const ORIGIN = 'https://branden.zip';
 
-	$: fullTitle = title ? `${title} — ${SITE}` : SITE;
+	$: fullTitle = title ? `${title} | ${SITE}` : SITE;
 	$: canonical = `${ORIGIN}${$page.url.pathname.replace(/\/$/, '') || '/'}`;
 	$: imageUrl = image.startsWith('http') ? image : `${ORIGIN}${image}`;
 </script>
