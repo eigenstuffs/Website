@@ -6,8 +6,9 @@
 <Seo />
 
 <p>
-	Hello! I study how AI agents impact political institutions using
-	<span class="nowrap">large-scale</span> data and experiments.
+	Hello! I study political economy and political behavior using
+	<span class="nowrap">large-scale</span> data and experiments. Lately, I’ve been thinking about how
+	AI will reshape political institutions.
 </p>
 
 <p>

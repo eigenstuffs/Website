@@ -11,6 +11,7 @@ import {
 	posts,
 	postSource,
 	cvUrl,
+	isExternal,
 	type WorkItem
 } from '$lib/content';
 
@@ -30,7 +31,7 @@ const work = (items: WorkItem[]) =>
 export function GET() {
 	const body = `# Branden Bohrnsen
 
-> Hello! I study how AI agents impact political institutions using large-scale data and experiments.
+> Hello! I study political economy and political behavior using large-scale data and experiments. Lately, I’ve been thinking about how AI will reshape political institutions.
 
 ## Published
 
@@ -51,7 +52,10 @@ ${posts.map((post) => `  - [${post.title}](${ORIGIN}/blog/${post.slug}) (${post.
 
 - Email: ${email}
 - [Office hours](${officeHoursUrl})
-${elsewhereLinks.map((link) => `- [${link.label}](${link.href})`).join('\n')}
+${elsewhereLinks
+	.filter((link) => isExternal(link.href))
+	.map((link) => `- [${link.label}](${link.href})`)
+	.join('\n')}
 `;
 
 	return new Response(body, {

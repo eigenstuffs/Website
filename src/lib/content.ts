@@ -20,15 +20,15 @@ export interface MenuLink {
 	newTab?: boolean;
 }
 
-/** Pages on this site, in menu order. The CV opens as a PDF in a new tab. */
+/** Pages on this site, in menu order. */
 export const pageLinks: MenuLink[] = [
 	{ label: 'Blog', href: '/blog' },
-	{ label: 'Research', href: '/research' },
-	{ label: 'CV', href: cvUrl, newTab: true }
+	{ label: 'Research', href: '/research' }
 ];
 
-/** Profiles kept elsewhere. */
+/** Links that open in a new tab: the CV as a PDF, then profiles elsewhere. */
 export const elsewhereLinks: MenuLink[] = [
+	{ label: 'CV', href: cvUrl, newTab: true },
 	{ label: 'GitHub', href: 'https://github.com/eigenstuffs' },
 	{ label: 'X', href: 'https://x.com/eigenstuffs' }
 ];

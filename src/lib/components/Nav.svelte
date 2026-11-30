@@ -15,7 +15,7 @@
 		<p><a class="name" href="/">Branden Bohrnsen</a></p>
 	{/if}
 
-	<!-- Pages on this site to the left, profiles elsewhere to the right. -->
+	<!-- Pages on this site to the left; the CV and profiles, which open in new tabs, to the right. -->
 	<div class="menus">
 		<Menu items={pageLinks} label="Pages" {current} />
 		<Menu items={elsewhereLinks} label="Elsewhere" />
