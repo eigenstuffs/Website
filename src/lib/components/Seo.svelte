@@ -5,12 +5,12 @@
 	export let title = '';
 	export let description = '';
 	/** Path to the share image, relative to the site root. */
-	export let image = '/og.png';
+	export let image = '/cover.png';
 	/** 'website' for index pages, 'article' for posts. */
 	export let type = 'website';
 
 	const SITE = 'Branden Bohrnsen';
-	const ORIGIN = 'https://branden.zip';
+	const ORIGIN = 'https://www.branden.zip';
 
 	$: fullTitle = title ? `${title} | ${SITE}` : SITE;
 	$: canonical = `${ORIGIN}${$page.url.pathname.replace(/\/$/, '') || '/'}`;

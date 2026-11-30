@@ -1,0 +1,18 @@
+/*
+ * Board: a chessboard laid on the sea at night, running out to an island.
+ * Wine-black, ivory text, old gold for anything you can follow. Still.
+ */
+:root[data-theme='board'] {
+	--night: #0a0609;
+	--text: #ece3d2;
+	--rule: #2b151d;
+	--mark: #e2b345;
+	--ink-on-mark: #140a0d;
+	--bg-art: url(/themes/board/bg.svg);
+}
+
+@media (max-aspect-ratio: 1/1) {
+	:root[data-theme='board'] {
+		--bg-art: url(/themes/board/bg-tall.svg);
+	}
+}

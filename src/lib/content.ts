@@ -11,15 +11,24 @@ export const email = 'bohrnsen@umich.edu';
 
 export const officeHoursUrl = 'https://calendly.com/bohrnsen-umich/office-hours';
 
-/** Pages on this site, in menu order. */
-export const pageLinks = [
+export const cvUrl = '/branden_bohrnsen_cv.pdf';
+
+/** A link in a menu. `newTab` opens it in a new tab, as links off the site do. */
+export interface MenuLink {
+	label: string;
+	href: string;
+	newTab?: boolean;
+}
+
+/** Pages on this site, in menu order. The CV opens as a PDF in a new tab. */
+export const pageLinks: MenuLink[] = [
 	{ label: 'Blog', href: '/blog' },
 	{ label: 'Research', href: '/research' },
-	{ label: 'CV', href: '/cv' }
+	{ label: 'CV', href: cvUrl, newTab: true }
 ];
 
 /** Profiles kept elsewhere. */
-export const elsewhereLinks = [
+export const elsewhereLinks: MenuLink[] = [
 	{ label: 'GitHub', href: 'https://github.com/eigenstuffs' },
 	{ label: 'X', href: 'https://x.com/eigenstuffs' }
 ];

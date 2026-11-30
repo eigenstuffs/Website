@@ -10,12 +10,13 @@ import {
 	selectedWork,
 	posts,
 	postSource,
+	cvUrl,
 	type WorkItem
 } from '$lib/content';
 
 export const prerender = true;
 
-const ORIGIN = 'https://branden.zip';
+const ORIGIN = 'https://www.branden.zip';
 
 const work = (items: WorkItem[]) =>
 	items
@@ -44,7 +45,7 @@ ${posts
 - [Blog](${ORIGIN}/blog)
 ${posts.map((post) => `  - [${post.title}](${ORIGIN}/blog/${post.slug}) (${post.date})`).join('\n')}
 - [Research](${ORIGIN}/research)
-- [CV](${ORIGIN}/cv)
+- [CV](${ORIGIN}${cvUrl})
 
 ## Contact
 

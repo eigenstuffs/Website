@@ -1,9 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="700 -950 900 1950" preserveAspectRatio="xMidYMax slice">
   <!--
-    An island remembered on waking: the hour before dawn, a mountain across
+    The hour before sunrise: a mountain island across
     still water, something pale and round resting on its summit, and cloud
-    lying across it in bands. Four tones of an old green screen, cut like a
+    lying across it in bands. Four tones of green, cut like a
     woodblock print and left to fade. Still; nothing moves.
+
+    The tall cut, for narrow screens: the same picture under a deeper sky.
   -->
   <defs>
     <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="650">
@@ -53,8 +55,8 @@
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="6" stitchTiles="stitch"/>
       <feColorMatrix type="matrix" values="0 0 0 0 0.85  0 0 0 0 0.95  0 0 0 0 0.7  0 0 0 0.06 0"/>
     </filter>
-    <radialGradient id="edge" cx="0.6" cy="0.55" r="0.9">
-      <stop offset="0.45" stop-color="#050a07" stop-opacity="0"/>
+    <radialGradient id="edge" cx="0.5" cy="0.6" r="0.75">
+      <stop offset="0.5" stop-color="#050a07" stop-opacity="0"/>
       <stop offset="1" stop-color="#050a07" stop-opacity="0.55"/>
     </radialGradient>
     <clipPath id="water"><rect y="650" width="1600" height="350"/></clipPath>
@@ -109,6 +111,6 @@
   <path filter="url(#cut)" fill="#080e0b" d="M-40 930 C 300 896 620 944 960 926 C 1240 912 1420 938 1640 916 L 1640 1040 L -40 1040 Z"/>
   <path filter="url(#mist)" fill="none" stroke="#3d5540" stroke-width="1.6" opacity="0.6" d="M-40 922 C 300 888 620 936 960 918 C 1240 904 1420 930 1640 908"/>
 
-  <rect width="1600" height="1000" fill="url(#edge)"/>
-  <rect width="1600" height="1000" filter="url(#grain)"/>
+  <rect x="700" y="-950" width="900" height="1950" fill="url(#edge)"/>
+  <rect x="700" y="-950" width="900" height="1950" filter="url(#grain)"/>
 </svg>

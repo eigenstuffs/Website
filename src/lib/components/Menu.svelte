@@ -1,7 +1,7 @@
 <script>
 	import { isExternal } from '$lib/content';
 
-	/** @type {{ label: string, href: string }[]} */
+	/** @type {import('$lib/content').MenuLink[]} */
 	export let items = [];
 	/** Accessible name for the menu. */
 	export let label = 'Menu';
@@ -12,13 +12,13 @@
 <nav aria-label={label}>
 	<ul>
 		{#each items as item, i}
-			{@const external = isExternal(item.href)}
+			{@const newTab = item.newTab || isExternal(item.href)}
 			<li>
 				<a
 					href={item.href}
 					aria-current={current === i ? 'page' : undefined}
-					target={external ? '_blank' : undefined}
-					rel={external ? 'noopener noreferrer' : undefined}>{item.label}</a
+					target={newTab ? '_blank' : undefined}
+					rel={newTab ? 'noopener noreferrer' : undefined}>{item.label}</a
 				>
 			</li>
 		{/each}

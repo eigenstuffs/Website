@@ -1,36 +1,36 @@
 /*
- * Deltarune: a world beneath a world. A violet dusk over a dark tiled floor,
- * and a column of dark light rising from the point where the floor meets the
- * sky. The floor drifts toward you, so slowly you mostly notice it has moved.
- * The words stay exactly as they are.
+ * Dusk: a violet sky over a dark tiled floor, and a column of dark light
+ * rising from the point where the floor meets the sky. The floor drifts
+ * toward you, so slowly you mostly notice it has moved. The words stay
+ * exactly as they are.
  */
-:root[data-theme='deltarune'] {
+:root[data-theme='dusk'] {
 	--night: #08070e;
 	--text: #e8e3f4;
 	--mark: #f3e05a;
 	--ink-on-mark: #0c0a16;
 	--rule: #2a2440;
-	--bg-art: url(/themes/deltarune/floor.svg);
+	--bg-art: url(/themes/dusk/floor.svg);
 }
 
 /*
  * Underneath: the floor alone. Both pictures are fitted to the height so
  * that their vanishing point always sits at 50% across and 60% down.
  */
-:root[data-theme='deltarune'] body::before {
+:root[data-theme='dusk'] body::before {
 	background-size: auto 100%;
 	transform-origin: 50% 60%;
 	animation: dr-drift 90s linear infinite;
 }
 
 /* On top: sky, column, haze and grain; clear over the near floor. */
-:root[data-theme='deltarune'] body::after {
+:root[data-theme='dusk'] body::after {
 	content: '';
 	position: fixed;
 	inset: 0;
 	z-index: -1;
 	pointer-events: none;
-	background: url(/themes/deltarune/bg.svg) center / auto 100% no-repeat;
+	background: url(/themes/dusk/bg.svg) center / auto 100% no-repeat;
 }
 
 /* The floor's crossings are spaced by a ratio of 1.2, so this loops seamlessly. */
@@ -44,7 +44,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:root[data-theme='deltarune'] body::before {
+	:root[data-theme='dusk'] body::before {
 		animation: none;
 	}
 }

@@ -3,8 +3,6 @@
 	import Menu from './Menu.svelte';
 	import { pageLinks, elsewhereLinks } from '$lib/content';
 
-	const links = [...pageLinks, ...elsewhereLinks];
-
 	$: pathname = $page.url.pathname;
 	$: isHome = pathname === '/';
 	$: current = pageLinks.findIndex((item) => pathname.startsWith(item.href));
@@ -17,11 +15,22 @@
 		<p><a class="name" href="/">Branden Bohrnsen</a></p>
 	{/if}
 
-	<Menu items={links} label="Links" {current} />
+	<!-- Pages on this site to the left, profiles elsewhere to the right. -->
+	<div class="menus">
+		<Menu items={pageLinks} label="Pages" {current} />
+		<Menu items={elsewhereLinks} label="Elsewhere" />
+	</div>
 </header>
 
 <style>
 	.name {
 		text-decoration: none;
+	}
+
+	.menus {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0 1.5ch;
 	}
 </style>

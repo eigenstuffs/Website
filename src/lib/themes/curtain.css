@@ -1,13 +1,13 @@
 /*
- * Front row: a closed claret velvet curtain a minute before the show, warmed
+ * Curtain: a closed claret velvet curtain a minute before the show, warmed
  * from below by footlights. Cream text, and a champagne stage-light gold for
  * anything you can follow.
  */
-:root[data-theme='laufey'] {
+:root[data-theme='curtain'] {
 	--night: #1a080c;
 	--text: #f6eee2;
 	--mark: #ecc47a;
 	--ink-on-mark: #24090f;
 	--rule: #3a1820;
-	--bg-art: url(/themes/laufey/bg.svg);
+	--bg-art: url(/themes/curtain/bg.svg);
 }

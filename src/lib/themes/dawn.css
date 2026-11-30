@@ -1,0 +1,24 @@
+/*
+ * Dawn: the hour before sunrise, a mountain island across still water with
+ * something pale resting on its summit, in four quiet greens. Still;
+ * nothing moves.
+ */
+:root[data-theme='dawn'] {
+	--night: #0c1511;
+	--text: #f0f4e0;
+	--rule: #263a2b;
+	--mark: #c6d860;
+	--ink-on-mark: #0c1511;
+	--bg-art: url(/themes/dawn/bg.svg);
+}
+
+/* On a tall screen, the same picture cut tall: the island low, under more sky. */
+@media (max-aspect-ratio: 4/5) {
+	:root[data-theme='dawn'] {
+		--bg-art: url(/themes/dawn/bg-tall.svg);
+	}
+
+	:root[data-theme='dawn'] body::before {
+		background-position: center bottom;
+	}
+}

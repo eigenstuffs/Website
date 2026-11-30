@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1000" preserveAspectRatio="xMidYMid slice">
   <!--
-    A world beneath a world: a violet dusk over a dark floor, and from the
-    far point where the floor meets the sky a column of dark light rising
-    and dissolving overhead, mirrored faintly in the floor. The tiled floor
-    itself is drawn in CSS so it can drift. Still; nothing here moves.
+    A violet dusk over a dark floor, and from the far point where the floor
+    meets the sky a column of dark light rising and dissolving overhead,
+    mirrored faintly in the floor. The tiled floor itself is drawn in CSS so
+    it can drift. Still; nothing here moves.
     The horizon is at y = 600 (60% of the height). The left and right edges
     fade to the page colour so wide screens can show bare margin.
   -->
