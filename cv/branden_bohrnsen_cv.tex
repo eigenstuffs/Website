@@ -19,7 +19,7 @@
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
-\linespread{1.18}
+\linespread{1.26}
 
 % A section: its label in a narrow left column, its entries beside it.
 \newlength{\cvlabelwidth}
@@ -31,24 +31,24 @@
 	\begin{minipage}[t]{\cvlabelwidth}\raggedright\quiet{#1}\end{minipage}%
 	\begin{minipage}[t]{\cvbodywidth}%
 }{%
-	\end{minipage}\par\vspace{1.4em}%
+	\end{minipage}\par\vspace{1.6em}%
 }
 
 % One line with something on the left and something on the right.
 \newcommand{\row}[2]{#1\hfill#2\par}
 % Space between entries inside a section.
-\newcommand{\between}{\vspace{0.75em}}
+\newcommand{\between}{\vspace{0.95em}}
 % A skill: its heading, then what it covers, hanging on the same line.
 \newlength{\cvskillwidth}
 \setlength{\cvskillwidth}{1.1in}
 \newcommand{\skill}[2]{%
 	\parbox[t]{\cvskillwidth}{\textbf{#1}}%
-	\parbox[t]{\dimexpr\cvbodywidth-\cvskillwidth\relax}{\raggedright #2}\par\vspace{0.3em}}
+	\parbox[t]{\dimexpr\cvbodywidth-\cvskillwidth\relax}{\raggedright #2}\par\vspace{0.4em}}
 
 \begin{document}
 
 % ---------------------------------------------------------------- Header
-{\namefont\fontsize{24}{28}\selectfont Branden Bohrnsen}\hfill\quiet{\small Updated November 29, 2026}
+{\namefont\fontsize{24}{28}\selectfont Branden Bohrnsen}\hfill\quiet{\small Updated November 30, 2026}
 \par\vspace{0.9em}
 
 \begin{minipage}[t]{0.5\textwidth}
@@ -74,11 +74,20 @@
 \begin{cvsection}{Education}
 	\row{\textbf{University of Michigan}}{\quiet{Ann Arbor, MI}}
 	\row{Ph.D. in Public Policy and Political Science}{\quiet{2025 -- 2031 (expected)}}
-	Advisors: Cesi Cruz, Alexander F. Gazmararian.\par
+	Advisors: Cesi Cruz, Alexander F. Gazmararian\par
 	\between
 	\row{\textbf{University of California, Los Angeles}}{\quiet{Los Angeles, CA}}
 	\row{B.A. in Political Science, Highest Honors}{\quiet{2022 -- 2024}}
-	Advisor: Michael L. Ross.\par
+	Advisor: Michael L. Ross\par
+\end{cvsection}
+
+% ---------------------------------------------------------------- Works in progress
+\begin{cvsection}{Works in\\Progress}
+	\textit{Reducing Polarization with Reflective AI}, with Nikola Banovic, Alain Cohn, and Cesi Cruz\par
+	\vspace{0.3em}
+	\textit{Endogenous Geography: Interest Group Strategy in Local Politics}\par
+	\vspace{0.3em}
+	\textit{Participatory Democracy After AI}\par
 \end{cvsection}
 
 % ---------------------------------------------------------------- Research
@@ -90,12 +99,21 @@
 	\between
 	\row{\textbf{Research Assistant}}{\quiet{University of California, Los Angeles}}
 	\row{Daniel N. Posner}{\quiet{Jun. 2024 -- Feb. 2026}}
-	\textit{Measuring Interethnic Marriage in Africa} (Political Science Research \& Methods)\par
+	\vspace{0.35em}
+	\row{\href{https://doi.org/10.1017/psrm.2026.10097}{\textit{Measuring Interethnic Marriage in Africa}}, \href{https://doi.org/10.7910/DVN/OXLAQH}{replication}}{\quiet{Political Science Research \& Methods, 2026}}
+\end{cvsection}
+
+% ---------------------------------------------------------------- Teaching
+\begin{cvsection}{Teaching}
+	\row{\textbf{Graduate Student Instructor}}{\quiet{University of Michigan}}
+	\row{POL SCI 370: Political Economy of Climate Change}{\quiet{Fall 2026}}
+	Instructor: Alexander F. Gazmararian\par
 \end{cvsection}
 
 % ---------------------------------------------------------------- Skills
 \begin{cvsection}{Skills}
 	\skill{Programming}{R, Python}
+	\skill{Methods}{Field \& survey experiments, causal inference, large-scale administrative data}
 	\skill{AI agents}{Multi-agent organization and orchestration, autonomous agent experiments, agentic research workflows, LLM evaluation}
 \end{cvsection}
 
