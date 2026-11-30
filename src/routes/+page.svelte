@@ -1,6 +1,6 @@
 <script>
 	import Seo from '$lib/components/Seo.svelte';
-	import { email, officeHoursUrl, freeSystemsUrl } from '$lib/content';
+	import { email, officeHoursUrl, freeSystemsUrl, politicalAdsEssayUrl } from '$lib/content';
 </script>
 
 <Seo />
@@ -8,7 +8,10 @@
 <p>
 	Hello! I study political economy and political behavior using
 	<span class="nowrap">large-scale</span> data and experiments. Lately, I’ve been thinking about how
-	AI will reshape political institutions.
+	AI will
+	<a href={politicalAdsEssayUrl} target="_blank" rel="noopener noreferrer"
+		>reshape political institutions</a
+	>.
 </p>
 
 <p>
