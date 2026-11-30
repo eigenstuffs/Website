@@ -27,9 +27,6 @@
 	<meta property="og:site_name" content={SITE} />
 	<meta property="og:type" content={type} />
 	<meta property="og:title" content={fullTitle} />
-	{#if description}
-		<meta property="og:description" content={description} />
-	{/if}
 	<meta property="og:url" content={canonical} />
 	<meta property="og:image" content={imageUrl} />
 	<meta property="og:image:width" content="1200" />
@@ -37,8 +34,5 @@
 
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={fullTitle} />
-	{#if description}
-		<meta name="twitter:description" content={description} />
-	{/if}
 	<meta name="twitter:image" content={imageUrl} />
 </svelte:head>

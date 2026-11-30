@@ -3,9 +3,7 @@
 	import { email, officeHoursUrl, freeSystemsUrl } from '$lib/content';
 </script>
 
-<Seo
-	description="PhD Fellow at Stanford’s Free Systems Lab and PhD student at the University of Michigan studying how AI agents impact political institutions."
-/>
+<Seo />
 
 <p>
 	Hello! I study how AI agents impact political institutions using
