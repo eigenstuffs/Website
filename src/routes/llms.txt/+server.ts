@@ -3,12 +3,13 @@
  * format (https://llmstxt.org). Everything here is assembled from text that
  * already appears on the site, so the two never disagree.
  */
-import readme from '$lib/readme.md?raw';
 import {
 	email,
 	officeHoursUrl,
 	elsewhereLinks,
 	selectedWork,
+	posts,
+	postSource,
 	type WorkItem
 } from '$lib/content';
 
@@ -34,14 +35,14 @@ export function GET() {
 
 ${work(selectedWork)}
 
-## README
-
-${readme.trim().replace(/\n{3,}/g, '\n\n')}
-
+${posts
+	.map((post) => `## ${post.title}\n\n${post.date}\n\n${postSource(post.slug).trim().replace(/\n{3,}/g, '\n\n')}\n`)
+	.join('\n')}
 ## Pages
 
 - [Home](${ORIGIN}/)
-- [README](${ORIGIN}/readme)
+- [Blog](${ORIGIN}/blog)
+${posts.map((post) => `  - [${post.title}](${ORIGIN}/blog/${post.slug}) (${post.date})`).join('\n')}
 - [Research](${ORIGIN}/research)
 - [CV](${ORIGIN}/cv)
 

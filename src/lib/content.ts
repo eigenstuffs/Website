@@ -13,7 +13,7 @@ export const officeHoursUrl = 'https://calendly.com/bohrnsen-umich/office-hours'
 
 /** Pages on this site, in menu order. */
 export const pageLinks = [
-	{ label: 'README', href: '/readme' },
+	{ label: 'Blog', href: '/blog' },
 	{ label: 'Research', href: '/research' },
 	{ label: 'CV', href: '/cv' }
 ];
@@ -23,6 +23,43 @@ export const elsewhereLinks = [
 	{ label: 'GitHub', href: 'https://github.com/eigenstuffs' },
 	{ label: 'X', href: 'https://x.com/eigenstuffs' }
 ];
+
+export interface Post {
+	slug: string;
+	title: string;
+	/** When it was first written, as YYYY-MM-DD. */
+	date: string;
+	description: string;
+}
+
+/**
+ * Blog posts, newest first, in the order they are listed. Each one's text is the Markdown
+ * file src/lib/posts/<slug>.md.
+ */
+export const posts: Post[] = [
+	{
+		slug: 'heuristics-ai-social-science',
+		title: 'Heuristics for social science research with AI',
+		date: '2026-11-29',
+		description: 'A running list of best practices for using AI in social scientific research.'
+	},
+	{
+		slug: 'readme',
+		title: 'README',
+		// First written for the site on this day (commit 6708bb9).
+		date: '2026-10-04',
+		description: 'More about Branden Bohrnsen: research, indie games, and music.'
+	}
+];
+
+const postSources = import.meta.glob('./posts/*.md', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+}) as Record<string, string>;
+
+/** The Markdown text of a post. */
+export const postSource = (slug: string) => postSources[`./posts/${slug}.md`];
 
 /** The site in plain Markdown, for agents. */
 export const agentLinks = [{ label: 'llms.txt', href: '/llms.txt' }];

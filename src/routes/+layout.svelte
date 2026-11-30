@@ -45,7 +45,10 @@
 	}
 
 	/* One narrow column in the middle of the picture. */
+	/* Above the grain, so the words stay sharp. */
 	.column {
+		position: relative;
+		z-index: 1;
 		inline-size: min(var(--column), 100% - 3rem);
 		margin-inline: auto;
 		padding-block: var(--top) var(--top);
