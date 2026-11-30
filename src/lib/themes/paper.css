@@ -1,0 +1,22 @@
+/*
+ * Paper: a landscape cut from sheets of coloured stock and stood up like a
+ * pop-up book. Dark ink on a cream sky, a red pencil for anything you can
+ * follow. Still; nothing moves.
+ */
+:root[data-theme='paper'] {
+	color-scheme: light;
+
+	--night: #ebe4d2;
+	--text: #1f1a17;
+	--rule: #cfc6b0;
+	--mark: #c8321f;
+	--ink-on-mark: #ffffff;
+	--bg-art: url(/themes/paper/bg.svg);
+}
+
+/* A phone is a tall page, so it gets its own cut of the same scene. */
+@media (max-aspect-ratio: 4/5) {
+	:root[data-theme='paper'] {
+		--bg-art: url(/themes/paper/bg-tall.svg);
+	}
+}

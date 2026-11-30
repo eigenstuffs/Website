@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="700 -950 900 1950" preserveAspectRatio="xMidYMax slice">
+  <!--
+    An island remembered on waking: the hour before dawn, a mountain across
+    still water, something pale and round resting on its summit, and cloud
+    lying across it in bands. Four tones of an old green screen, cut like a
+    woodblock print and left to fade. Still; nothing moves.
+
+    The tall cut, for narrow screens: the same picture under a deeper sky.
+  -->
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="650">
+      <stop offset="0" stop-color="#0c1511"/>
+      <stop offset="0.5" stop-color="#132019"/>
+      <stop offset="0.86" stop-color="#1e3024"/>
+      <stop offset="1" stop-color="#2a3d2b"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2d21"/>
+      <stop offset="0.12" stop-color="#132019"/>
+      <stop offset="1" stop-color="#0a110d"/>
+    </linearGradient>
+    <radialGradient id="dawn" gradientUnits="userSpaceOnUse" cx="1190" cy="650" r="760" gradientTransform="translate(0 260) scale(1 0.6)">
+      <stop offset="0" stop-color="#55653c" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#3a4d33" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#2a3d2b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="egg" x1="0.2" y1="0" x2="0.75" y2="1">
+      <stop offset="0" stop-color="#5b6a48"/>
+      <stop offset="0.6" stop-color="#4e5e44"/>
+      <stop offset="1" stop-color="#3b4c3c"/>
+    </linearGradient>
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16251c"/>
+      <stop offset="1" stop-color="#0f1a14"/>
+    </linearGradient>
+
+    <!-- Edges cut by hand, not ruled. -->
+    <filter id="cut" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.02" numOctaves="3" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="mist" x="-10%" y="-60%" width="120%" height="220%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.03" numOctaves="3" seed="12"/>
+      <feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="2.2 0.9"/>
+    </filter>
+    <filter id="streaks" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0012 0.09" numOctaves="3" seed="9"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.52  0 0 0 0 0.36  1.4 0 0 0 -0.78"/>
+    </filter>
+    <filter id="soft" x="-5%" y="-400%" width="110%" height="900%">
+      <feGaussianBlur stdDeviation="0 1.4"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="6" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.85  0 0 0 0 0.95  0 0 0 0 0.7  0 0 0 0.06 0"/>
+    </filter>
+    <radialGradient id="edge" cx="0.5" cy="0.6" r="0.75">
+      <stop offset="0.5" stop-color="#050a07" stop-opacity="0"/>
+      <stop offset="1" stop-color="#050a07" stop-opacity="0.55"/>
+    </radialGradient>
+    <clipPath id="water"><rect y="650" width="1600" height="350"/></clipPath>
+  </defs>
+
+  <!-- Sky, and first light gathering behind the island. -->
+  <rect y="-1200" width="1600" height="1850" fill="url(#sky)"/>
+  <rect width="1600" height="650" fill="url(#dawn)"/>
+
+  <!-- High cloud, far behind. -->
+  <g filter="url(#mist)" fill="#1c2d22">
+    <path d="M-80 236 Q 412.0 224 1150 236 Q 510.4 252 -80 236 Z"/>
+    <path d="M930 300 Q 1392.0 291 1700 300 Q 1453.6 312 930 300 Z"/>
+    <path d="M90 378 Q 409.5 371 800 378 Q 466.3 387 90 378 Z"/>
+  </g>
+
+  <!-- The far shoulder of the island. -->
+  <path filter="url(#cut)" fill="#1a2a20" d="M610 652 C 720 640 800 612 880 596 C 960 580 1010 590 1080 570 L 1420 574 C 1480 590 1540 622 1640 640 L 1640 652 Z"/>
+
+  <!-- The mountain. -->
+  <path filter="url(#cut)" fill="url(#peak)" d="M800 652 C 880 640 930 606 985 560 C 1035 518 1070 470 1110 432 C 1135 408 1160 392 1186 388 C 1214 390 1236 410 1262 440 C 1300 484 1330 530 1385 576 C 1430 612 1490 638 1570 652 Z"/>
+
+  <!-- What rests on the summit. -->
+  <path fill="url(#egg)" d="M1187 318 C 1207 318 1223 345 1223 368 C 1223 388 1208 401 1187 401 C 1166 401 1151 388 1151 368 C 1151 345 1167 318 1187 318 Z"/>
+
+  <!-- Cloud lying across the mountain in bands. -->
+  <g filter="url(#mist)">
+    <path fill="#2f4433" d="M1128 397 Q 1230.2 392 1420 397 Q 1253.56 405 1128 397 Z"/>
+    <path fill="#34493a" d="M1040 446 Q 1293.0 437 1500 446 Q 1329.8 459 1040 446 Z"/>
+    <path fill="#263a2b" d="M850 494 Q 1090.0 485 1330 494 Q 1128.4 508 850 494 Z"/>
+    <path fill="#2c4131" d="M1210 540 Q 1430.5 532 1700 540 Q 1469.7 552 1210 540 Z"/>
+    <path fill="#203226" d="M680 572 Q 860.0 566 1040 572 Q 888.8 581 680 572 Z"/>
+  </g>
+
+  <!-- Still water. -->
+  <rect y="650" width="1600" height="350" fill="url(#sea)"/>
+  <rect y="650" width="1600" height="350" filter="url(#streaks)" opacity="0.2" clip-path="url(#water)"/>
+
+  <!-- The summit, given back by the sea in a few strokes. -->
+  <g filter="url(#mist)" fill="#4a5c40" clip-path="url(#water)">
+    <rect x="1150" y="668" width="76" height="2.5" opacity="0.55"/>
+    <rect x="1162" y="684" width="58" height="2.5" opacity="0.5"/>
+    <rect x="1140" y="703" width="92" height="2.5" opacity="0.4"/>
+    <rect x="1168" y="726" width="44" height="2.5" opacity="0.34"/>
+    <rect x="1152" y="754" width="70" height="2.5" opacity="0.26"/>
+    <rect x="1172" y="790" width="36" height="2.5" opacity="0.18"/>
+  </g>
+
+  <rect y="649" width="1600" height="2" fill="#4c6048" opacity="0.5" filter="url(#soft)"/>
+
+  <!-- The near shore, and one line of surf. -->
+  <path filter="url(#cut)" fill="#080e0b" d="M-40 930 C 300 896 620 944 960 926 C 1240 912 1420 938 1640 916 L 1640 1040 L -40 1040 Z"/>
+  <path filter="url(#mist)" fill="none" stroke="#3d5540" stroke-width="1.6" opacity="0.6" d="M-40 922 C 300 888 620 936 960 918 C 1240 904 1420 930 1640 908"/>
+
+  <rect x="700" y="-950" width="900" height="1950" fill="url(#edge)"/>
+  <rect x="700" y="-950" width="900" height="1950" filter="url(#grain)"/>
+</svg>

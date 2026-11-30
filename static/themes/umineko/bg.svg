@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!--
+    Landscape.
+    A game board laid on the sea at night. The squares run out to a small
+    island on the horizon and sink into the water before they reach it; a
+    little old gold leaks from behind the island, and a few gold wings have
+    come loose from it. Still; nothing moves.
+  -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#09070d"/>
+      <stop offset="0.6" stop-color="#150b14"/>
+      <stop offset="0.93" stop-color="#27121a"/>
+      <stop offset="1" stop-color="#30161c"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b0d13"/>
+      <stop offset="0.1" stop-color="#10080c"/>
+      <stop offset="1" stop-color="#070406"/>
+    </linearGradient>
+    <!-- How much of the board shows: nothing at the horizon, most in the middle distance, little at your feet. -->
+    <linearGradient id="show" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.1" stop-color="#fff" stop-opacity="0.08"/>
+      <stop offset="0.38" stop-color="#fff" stop-opacity="0.9"/>
+      <stop offset="0.65" stop-color="#fff" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.2"/>
+    </linearGradient>
+    <mask id="fade"><rect y="610" width="1600" height="390" fill="url(#show)"/></mask>
+    <radialGradient id="gold" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8a6a26" stop-opacity="0.75"/>
+      <stop offset="0.45" stop-color="#6e4a22" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#4a2a1c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a6a26" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#8a6a26" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="cloud" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0014 0.0045" numOctaves="4" seed="34"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.42  0 0 0 0 0.46  1.1 0 0 0 -0.55"/>
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="streaks" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0012 0.09" numOctaves="3" seed="9"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.03  0 0 0 0 0.015  0 0 0 0 0.02  1.5 0 0 0 -0.7"/>
+    </filter>
+    <filter id="soft" x="-5%" y="-400%" width="110%" height="900%"><feGaussianBlur stdDeviation="0 1.4"/></filter>
+    <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14 5"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="6" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.92  0 0 0 0 0.85  0 0 0 0.06 0"/>
+    </filter>
+    <radialGradient id="edge" cx="0.5" cy="0.55" r="0.85">
+      <stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+    </radialGradient>
+    <clipPath id="air"><rect width="1600" height="610"/></clipPath>
+    <clipPath id="water"><rect y="610" width="1600" height="390"/></clipPath>
+    <clipPath id="odd"><rect y="910" width="1600" height="71.7"/><rect y="826.7" width="1600" height="35.2"/><rect y="779.6" width="1600" height="21"/><rect y="749.3" width="1600" height="14"/><rect y="728.2" width="1600" height="10"/><rect y="712.6" width="1600" height="7.5"/><rect y="700.7" width="1600" height="5.9"/><rect y="691.2" width="1600" height="4.8"/><rect y="683.6" width="1600" height="3.9"/><rect y="677.2" width="1600" height="3.3"/><rect y="671.9" width="1600" height="2.9"/><rect y="667.4" width="1600" height="2.5"/><rect y="663.4" width="1600" height="2.2"/><rect y="660" width="1600" height="2"/><rect y="657" width="1600" height="1.8"/><rect y="654.3" width="1600" height="1.6"/><rect y="651.9" width="1600" height="1.5"/><rect y="649.8" width="1600" height="1.3"/><rect y="647.9" width="1600" height="1.2"/><rect y="646.1" width="1600" height="1.2"/><rect y="644.5" width="1600" height="1.1"/><rect y="643.1" width="1600" height="1"/><rect y="641.7" width="1600" height="1"/><rect y="640.5" width="1600" height="0.9"/><rect y="639.3" width="1600" height="0.9"/><rect y="638.3" width="1600" height="0.8"/><rect y="637.3" width="1600" height="0.8"/><rect y="636.4" width="1600" height="0.8"/><rect y="635.5" width="1600" height="0.7"/><rect y="634.7" width="1600" height="0.7"/></clipPath>
+    <clipPath id="even"><rect y="981.4" width="1600" height="116.4"/><rect y="861.6" width="1600" height="48.7"/><rect y="800.2" width="1600" height="26.7"/><rect y="762.9" width="1600" height="16.9"/><rect y="737.9" width="1600" height="11.7"/><rect y="719.9" width="1600" height="8.6"/><rect y="706.3" width="1600" height="6.6"/><rect y="695.7" width="1600" height="5.3"/><rect y="687.2" width="1600" height="4.3"/><rect y="680.3" width="1600" height="3.6"/><rect y="674.5" width="1600" height="3.1"/><rect y="669.5" width="1600" height="2.7"/><rect y="665.3" width="1600" height="2.3"/><rect y="661.7" width="1600" height="2.1"/><rect y="658.4" width="1600" height="1.9"/><rect y="655.6" width="1600" height="1.7"/><rect y="653.1" width="1600" height="1.5"/><rect y="650.8" width="1600" height="1.4"/><rect y="648.8" width="1600" height="1.3"/><rect y="647" width="1600" height="1.2"/><rect y="645.3" width="1600" height="1.1"/><rect y="643.8" width="1600" height="1"/><rect y="642.4" width="1600" height="1"/><rect y="641.1" width="1600" height="0.9"/><rect y="639.9" width="1600" height="0.9"/><rect y="638.8" width="1600" height="0.8"/><rect y="637.8" width="1600" height="0.8"/><rect y="636.8" width="1600" height="0.8"/><rect y="635.9" width="1600" height="0.7"/><rect y="635.1" width="1600" height="0.7"/><rect y="634.3" width="1600" height="0.7"/></clipPath>
+    <path id="w1" d="M800 610L-15606.2 1097.5H-15387.5ZM800 610L-15168.8 1097.5H-14950ZM800 610L-14731.2 1097.5H-14512.5ZM800 610L-14293.8 1097.5H-14075ZM800 610L-13856.2 1097.5H-13637.5ZM800 610L-13418.8 1097.5H-13200ZM800 610L-12981.2 1097.5H-12762.5ZM800 610L-12543.8 1097.5H-12325ZM800 610L-12106.2 1097.5H-11887.5ZM800 610L-11668.8 1097.5H-11450ZM800 610L-11231.2 1097.5H-11012.5ZM800 610L-10793.8 1097.5H-10575ZM800 610L-10356.2 1097.5H-10137.5ZM800 610L-9918.8 1097.5H-9700ZM800 610L-9481.2 1097.5H-9262.5ZM800 610L-9043.8 1097.5H-8825ZM800 610L-8606.2 1097.5H-8387.5ZM800 610L-8168.8 1097.5H-7950ZM800 610L-7731.2 1097.5H-7512.5ZM800 610L-7293.8 1097.5H-7075ZM800 610L-6856.2 1097.5H-6637.5ZM800 610L-6418.8 1097.5H-6200ZM800 610L-5981.2 1097.5H-5762.5ZM800 610L-5543.8 1097.5H-5325ZM800 610L-5106.2 1097.5H-4887.5ZM800 610L-4668.8 1097.5H-4450ZM800 610L-4231.2 1097.5H-4012.5ZM800 610L-3793.8 1097.5H-3575ZM800 610L-3356.2 1097.5H-3137.5ZM800 610L-2918.8 1097.5H-2700ZM800 610L-2481.2 1097.5H-2262.5ZM800 610L-2043.8 1097.5H-1825ZM800 610L-1606.2 1097.5H-1387.5ZM800 610L-1168.8 1097.5H-950ZM800 610L-731.2 1097.5H-512.5ZM800 610L-293.8 1097.5H-75ZM800 610L143.8 1097.5H362.5ZM800 610L581.2 1097.5H800ZM800 610L1018.8 1097.5H1237.5ZM800 610L1456.2 1097.5H1675ZM800 610L1893.8 1097.5H2112.5ZM800 610L2331.2 1097.5H2550ZM800 610L2768.8 1097.5H2987.5ZM800 610L3206.2 1097.5H3425ZM800 610L3643.8 1097.5H3862.5ZM800 610L4081.2 1097.5H4300ZM800 610L4518.8 1097.5H4737.5ZM800 610L4956.2 1097.5H5175ZM800 610L5393.8 1097.5H5612.5ZM800 610L5831.2 1097.5H6050ZM800 610L6268.8 1097.5H6487.5ZM800 610L6706.2 1097.5H6925ZM800 610L7143.8 1097.5H7362.5ZM800 610L7581.2 1097.5H7800ZM800 610L8018.8 1097.5H8237.5ZM800 610L8456.2 1097.5H8675ZM800 610L8893.8 1097.5H9112.5ZM800 610L9331.2 1097.5H9550ZM800 610L9768.8 1097.5H9987.5ZM800 610L10206.2 1097.5H10425ZM800 610L10643.8 1097.5H10862.5ZM800 610L11081.2 1097.5H11300ZM800 610L11518.8 1097.5H11737.5ZM800 610L11956.2 1097.5H12175ZM800 610L12393.8 1097.5H12612.5ZM800 610L12831.2 1097.5H13050ZM800 610L13268.8 1097.5H13487.5ZM800 610L13706.2 1097.5H13925ZM800 610L14143.8 1097.5H14362.5ZM800 610L14581.2 1097.5H14800ZM800 610L15018.8 1097.5H15237.5ZM800 610L15456.2 1097.5H15675ZM800 610L15893.8 1097.5H16112.5ZM800 610L16331.2 1097.5H16550ZM800 610L16768.8 1097.5H16987.5Z"/>
+    <path id="w0" d="M800 610L-15387.5 1097.5H-15168.8ZM800 610L-14950 1097.5H-14731.2ZM800 610L-14512.5 1097.5H-14293.8ZM800 610L-14075 1097.5H-13856.2ZM800 610L-13637.5 1097.5H-13418.8ZM800 610L-13200 1097.5H-12981.2ZM800 610L-12762.5 1097.5H-12543.8ZM800 610L-12325 1097.5H-12106.2ZM800 610L-11887.5 1097.5H-11668.8ZM800 610L-11450 1097.5H-11231.2ZM800 610L-11012.5 1097.5H-10793.8ZM800 610L-10575 1097.5H-10356.2ZM800 610L-10137.5 1097.5H-9918.8ZM800 610L-9700 1097.5H-9481.2ZM800 610L-9262.5 1097.5H-9043.8ZM800 610L-8825 1097.5H-8606.2ZM800 610L-8387.5 1097.5H-8168.8ZM800 610L-7950 1097.5H-7731.2ZM800 610L-7512.5 1097.5H-7293.8ZM800 610L-7075 1097.5H-6856.2ZM800 610L-6637.5 1097.5H-6418.8ZM800 610L-6200 1097.5H-5981.2ZM800 610L-5762.5 1097.5H-5543.8ZM800 610L-5325 1097.5H-5106.2ZM800 610L-4887.5 1097.5H-4668.8ZM800 610L-4450 1097.5H-4231.2ZM800 610L-4012.5 1097.5H-3793.8ZM800 610L-3575 1097.5H-3356.2ZM800 610L-3137.5 1097.5H-2918.8ZM800 610L-2700 1097.5H-2481.2ZM800 610L-2262.5 1097.5H-2043.8ZM800 610L-1825 1097.5H-1606.2ZM800 610L-1387.5 1097.5H-1168.8ZM800 610L-950 1097.5H-731.2ZM800 610L-512.5 1097.5H-293.8ZM800 610L-75 1097.5H143.8ZM800 610L362.5 1097.5H581.2ZM800 610L800 1097.5H1018.8ZM800 610L1237.5 1097.5H1456.2ZM800 610L1675 1097.5H1893.8ZM800 610L2112.5 1097.5H2331.2ZM800 610L2550 1097.5H2768.8ZM800 610L2987.5 1097.5H3206.2ZM800 610L3425 1097.5H3643.8ZM800 610L3862.5 1097.5H4081.2ZM800 610L4300 1097.5H4518.8ZM800 610L4737.5 1097.5H4956.2ZM800 610L5175 1097.5H5393.8ZM800 610L5612.5 1097.5H5831.2ZM800 610L6050 1097.5H6268.8ZM800 610L6487.5 1097.5H6706.2ZM800 610L6925 1097.5H7143.8ZM800 610L7362.5 1097.5H7581.2ZM800 610L7800 1097.5H8018.8ZM800 610L8237.5 1097.5H8456.2ZM800 610L8675 1097.5H8893.8ZM800 610L9112.5 1097.5H9331.2ZM800 610L9550 1097.5H9768.8ZM800 610L9987.5 1097.5H10206.2ZM800 610L10425 1097.5H10643.8ZM800 610L10862.5 1097.5H11081.2ZM800 610L11300 1097.5H11518.8ZM800 610L11737.5 1097.5H11956.2ZM800 610L12175 1097.5H12393.8ZM800 610L12612.5 1097.5H12831.2ZM800 610L13050 1097.5H13268.8ZM800 610L13487.5 1097.5H13706.2ZM800 610L13925 1097.5H14143.8ZM800 610L14362.5 1097.5H14581.2ZM800 610L14800 1097.5H15018.8ZM800 610L15237.5 1097.5H15456.2ZM800 610L15675 1097.5H15893.8ZM800 610L16112.5 1097.5H16331.2ZM800 610L16550 1097.5H16768.8ZM800 610L16987.5 1097.5H17206.2Z"/>
+  </defs>
+
+  <rect width="1600" height="610" fill="url(#sky)"/>
+  <rect width="1600" height="610" filter="url(#cloud)" opacity="0.13" clip-path="url(#air)"/>
+  <ellipse cx="1215" cy="610" rx="405" ry="113.4" fill="url(#gold)" clip-path="url(#air)"/>
+
+  <rect y="610" width="1600" height="390" fill="url(#sea)"/>
+  <g mask="url(#fade)">
+    <g fill="#2b151d">
+      <use href="#w1" clip-path="url(#odd)"/>
+      <use href="#w0" clip-path="url(#even)"/>
+    </g>
+    <!-- The gold lies only on the pale squares, as if they were polished. -->
+    <g fill="url(#wake)" filter="url(#blur)" clip-path="url(#water)">
+      <path d="M1101.6 610H1328.4L1269 805H1161Z"/>
+    </g>
+  </g>
+  <rect y="610" width="1600" height="390" filter="url(#streaks)" clip-path="url(#water)"/>
+
+  <rect y="609" width="1600" height="2" fill="#6a4a3a" opacity="0.5" filter="url(#soft)"/>
+  <path d="M1080 610C1117.8 608 1134 604.6 1166.4 599.2C1188 597.9 1204.2 591.1 1220.4 590.3C1242 590.6 1250.1 597.9 1274.4 600.5C1304.1 604.6 1323 609 1350 610Z" fill="#08050a"/>
+  <g fill="#7a5c1c"><g transform="translate(1262 508) rotate(-20) scale(0.85)" opacity="0.95"><path d="M0 0C-4 -12-16 -24-28 -22C-30 -12-16 -2 0 0Z"/><path d="M0 0C2 -12 10 -22 20 -23C22 -14 12 -3 0 0Z" opacity="0.7"/></g><g transform="translate(1352 400) rotate(24) scale(0.58)" opacity="0.8"><path d="M0 0C-4 -12-16 -24-28 -22C-30 -12-16 -2 0 0Z"/><path d="M0 0C2 -12 10 -22 20 -23C22 -14 12 -3 0 0Z" opacity="0.7"/></g><g transform="translate(1226 300) rotate(-38) scale(0.42)" opacity="0.6"><path d="M0 0C-4 -12-16 -24-28 -22C-30 -12-16 -2 0 0Z"/><path d="M0 0C2 -12 10 -22 20 -23C22 -14 12 -3 0 0Z" opacity="0.7"/></g></g>
+
+  <rect width="1600" height="1000" fill="url(#edge)"/>
+  <rect width="1600" height="1000" filter="url(#grain)"/>
+</svg>

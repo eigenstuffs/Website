@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1300" preserveAspectRatio="xMidYMid slice">
+  <!--
+    The tall cut of the paper landscape, for a phone: a cream sky sheet with
+    one fold across it, a cloud, a sun, and five hills. Still.
+  -->
+  <defs>
+    <!-- The shadow one sheet throws on the sheet behind it. -->
+    <filter id="lift" x="-5%" y="-30%" width="110%" height="160%">
+      <feDropShadow dx="0" dy="-3" stdDeviation="7" flood-color="#3a2a1c" flood-opacity="0.22"/>
+    </filter>
+    <filter id="paste" x="-20%" y="-40%" width="140%" height="200%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#3a2a1c" flood-opacity="0.16"/>
+    </filter>
+    <!-- Paper tooth: fine fibre over everything. -->
+    <filter id="tooth" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75 0.9" numOctaves="2" seed="4" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0.09 0"/>
+    </filter>
+    <!-- Slow mottling, the unevenness of handmade stock. -->
+    <filter id="mottle" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.006" numOctaves="3" seed="12"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.5 0 0 0 -0.2"/>
+    </filter>
+    <!-- The panel past the fold leans away from the light. -->
+    <linearGradient id="lean" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a3c2c" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#4a3c2c" stop-opacity="0.09"/>
+    </linearGradient>
+    <!-- Each hill is a touch lighter where its top edge catches the light. -->
+    <linearGradient id="curl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.10"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3a2a1c" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky sheet -->
+  <rect width="600" height="1300" fill="#ebe4d2"/>
+  <rect width="600" height="1300" filter="url(#mottle)" opacity="0.25"/>
+  <!-- One fold across the sky -->
+  <rect y="620" width="600" height="680" fill="#4a3c2c" opacity="0.045"/>
+  <rect y="620" width="600" height="1.1" fill="#4a3c2c" opacity="0.18"/>
+  <rect y="618.4" width="600" height="1.6" fill="#fff" opacity="0.55"/>
+
+  <circle cx="170" cy="930" r="88" fill="#eda488" filter="url(#paste)"/>
+
+  <g fill="#faf7ef" filter="url(#paste)">
+    <path d="M378 760 C376 738 396 722 418 728 C430 702 468 696 488 718 C512 708 538 726 536 750 C535 756 530 760 524 760 Z"/>
+  </g>
+
+  <g filter="url(#lift)"><path id="h1" fill="#b4c8cc" d="M0 990 C40 980 70 940 120 916 C180 888 250 900 300 950 C340 990 390 990 440 940 C490 890 550 880 600 900 V1300 H0 Z"/></g>
+  <use href="#h1" fill="url(#curl)"/>
+  <g filter="url(#lift)"><path id="h2" fill="#a6c3a6" d="M0 990 C60 984 110 1010 170 1040 C240 1074 310 1060 370 1024 C430 988 500 980 600 1024 V1300 H0 Z"/></g>
+  <use href="#h2" fill="url(#curl)"/>
+  <g filter="url(#lift)"><path id="h3" fill="#c3c78c" d="M0 1100 C80 1112 150 1096 240 1078 C330 1060 400 1072 470 1096 C520 1112 565 1114 600 1108 V1300 H0 Z"/></g>
+  <use href="#h3" fill="url(#curl)"/>
+  <g filter="url(#lift)"><path id="h4" fill="#e6c577" d="M0 1156 C70 1138 150 1146 230 1166 C320 1188 400 1166 480 1148 C530 1137 570 1140 600 1146 V1300 H0 Z"/></g>
+  <use href="#h4" fill="url(#curl)"/>
+  <g filter="url(#lift)"><path id="h5" fill="#e8a98c" d="M0 1214 C90 1236 190 1232 290 1216 C390 1200 470 1218 600 1230 V1300 H0 Z"/></g>
+  <use href="#h5" fill="url(#curl)"/>
+
+  <rect width="600" height="1300" filter="url(#tooth)"/>
+</svg>

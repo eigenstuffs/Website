@@ -19,6 +19,7 @@
 	--text: #ecebe6;
 	--rule: #2e2e2d;
 	--mark: #ffd60a;
+	--bg-art: url(/bg.svg);
 	--ink-on-mark: #111111;
 
 	--font: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -77,7 +78,7 @@ body::before {
 	position: fixed;
 	inset: 0;
 	z-index: -1;
-	background: var(--night) url(/bg.svg) center / cover no-repeat;
+	background: var(--night) var(--bg-art) center / cover no-repeat;
 }
 
 body {

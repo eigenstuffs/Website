@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!--
+    A landscape cut from sheets of coloured paper and stood up like the
+    spread of a pop-up book: a cream sky sheet with one fold in it, a sun
+    and two clouds pasted on, and five hills, each its own sheet, each
+    lifting a soft shadow onto the one behind. Still; nothing moves.
+  -->
+  <defs>
+    <!-- The shadow one sheet throws on the sheet behind it. -->
+    <filter id="lift" x="-5%" y="-30%" width="110%" height="160%">
+      <feDropShadow dx="0" dy="-3" stdDeviation="7" flood-color="#3a2a1c" flood-opacity="0.22"/>
+    </filter>
+    <filter id="paste" x="-20%" y="-40%" width="140%" height="200%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#3a2a1c" flood-opacity="0.16"/>
+    </filter>
+    <!-- Paper tooth: fine fibre over everything. -->
+    <filter id="tooth" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75 0.9" numOctaves="2" seed="4" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0.09 0"/>
+    </filter>
+    <!-- Slow mottling, the unevenness of handmade stock. -->
+    <filter id="mottle" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.006" numOctaves="3" seed="12"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.5 0 0 0 -0.2"/>
+    </filter>
+    <!-- The panel past the fold leans away from the light. -->
+    <linearGradient id="lean" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a3c2c" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#4a3c2c" stop-opacity="0.09"/>
+    </linearGradient>
+    <!-- Each hill is a touch lighter where its top edge catches the light. -->
+    <linearGradient id="curl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.10"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3a2a1c" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky sheet -->
+  <rect width="1600" height="1000" fill="#ebe4d2"/>
+  <rect width="1600" height="1000" filter="url(#mottle)" opacity="0.25"/>
+  <!-- The fold: a dark line where the paper turns, a light one beside it. -->
+  <rect x="1130" width="470" height="1000" fill="url(#lean)"/>
+  <rect x="1130" width="1.2" height="1000" fill="#4a3c2c" opacity="0.18"/>
+  <rect x="1128.2" width="1.8" height="1000" fill="#fff" opacity="0.55"/>
+
+  <!-- Sun, pasted on the sky and half hidden by the far hill -->
+  <circle cx="356" cy="640" r="104" fill="#eda488" filter="url(#paste)"/>
+
+  <!-- Clouds: flat-bottomed scraps of white stock -->
+  <g fill="#faf7ef" filter="url(#paste)">
+    <path d="M1258 300 C1258 274 1280 256 1306 260 C1316 230 1352 214 1384 228 C1404 204 1446 208 1460 238 C1490 234 1514 254 1512 282 C1510 292 1502 300 1492 300 Z"/>
+    <path d="M178 196 C176 174 196 158 218 164 C230 138 268 132 288 154 C312 144 338 162 336 186 C335 192 330 196 324 196 Z"/>
+  </g>
+
+  <!-- Hills, far to near -->
+  <g filter="url(#lift)"><path id="h1" fill="#b4c8cc" d="M0 742 C60 742 96 700 150 660 C210 616 290 590 370 606 C470 626 520 720 640 730 C760 740 800 640 900 596 C1000 552 1110 566 1190 630 C1260 686 1330 716 1420 700 C1500 686 1550 660 1600 650 V1000 H0 Z"/></g>
+  <use href="#h1" fill="url(#curl)"/>
+  <g filter="url(#lift)"><path id="h2" fill="#a6c3a6" d="M0 716 C90 700 170 716 250 760 C330 804 420 812 520 780 C620 748 680 700 780 704 C900 708 960 790 1080 800 C1200 810 1250 716 1370 700 C1470 688 1540 730 1600 760 V1000 H0 Z"/></g>
+  <use href="#h2" fill="url(#curl)"/>
+  <g filter="url(#lift)"><path id="h3" fill="#c3c78c" d="M0 850 C130 856 240 812 380 790 C520 768 620 800 750 826 C900 856 1010 840 1150 806 C1300 770 1470 800 1600 846 V1000 H0 Z"/></g>
+  <use href="#h3" fill="url(#curl)"/>
+  <g filter="url(#lift)"><path id="h4" fill="#e6c577" d="M0 890 C120 866 240 872 380 896 C540 924 680 890 840 870 C1010 850 1130 890 1280 906 C1400 918 1510 892 1600 874 V1000 H0 Z"/></g>
+  <use href="#h4" fill="url(#curl)"/>
+  <g filter="url(#lift)"><path id="h5" fill="#e8a98c" d="M0 940 C160 966 330 962 500 944 C680 926 800 948 960 962 C1140 978 1300 946 1440 940 C1510 937 1565 944 1600 950 V1000 H0 Z"/></g>
+  <use href="#h5" fill="url(#curl)"/>
+
+  <rect width="1600" height="1000" filter="url(#tooth)"/>
+</svg>

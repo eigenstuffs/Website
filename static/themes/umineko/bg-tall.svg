@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1600" preserveAspectRatio="xMidYMid slice">
+  <!--
+    Portrait, for phones.
+    A game board laid on the sea at night. The squares run out to a small
+    island on the horizon and sink into the water before they reach it; a
+    little old gold leaks from behind the island, and a few gold wings have
+    come loose from it. Still; nothing moves.
+  -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#09070d"/>
+      <stop offset="0.6" stop-color="#150b14"/>
+      <stop offset="0.93" stop-color="#27121a"/>
+      <stop offset="1" stop-color="#30161c"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b0d13"/>
+      <stop offset="0.1" stop-color="#10080c"/>
+      <stop offset="1" stop-color="#070406"/>
+    </linearGradient>
+    <!-- How much of the board shows: nothing at the horizon, most in the middle distance, little at your feet. -->
+    <linearGradient id="show" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.1" stop-color="#fff" stop-opacity="0.08"/>
+      <stop offset="0.38" stop-color="#fff" stop-opacity="0.9"/>
+      <stop offset="0.65" stop-color="#fff" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.2"/>
+    </linearGradient>
+    <mask id="fade"><rect y="960" width="800" height="640" fill="url(#show)"/></mask>
+    <radialGradient id="gold" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8a6a26" stop-opacity="0.75"/>
+      <stop offset="0.45" stop-color="#6e4a22" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#4a2a1c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a6a26" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#8a6a26" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="cloud" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0014 0.0045" numOctaves="4" seed="34"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.42  0 0 0 0 0.46  1.1 0 0 0 -0.55"/>
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="streaks" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0012 0.09" numOctaves="3" seed="9"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.03  0 0 0 0 0.015  0 0 0 0 0.02  1.5 0 0 0 -0.7"/>
+    </filter>
+    <filter id="soft" x="-5%" y="-400%" width="110%" height="900%"><feGaussianBlur stdDeviation="0 1.4"/></filter>
+    <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14 5"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="6" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.92  0 0 0 0 0.85  0 0 0 0.06 0"/>
+    </filter>
+    <radialGradient id="edge" cx="0.5" cy="0.55" r="0.85">
+      <stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+    </radialGradient>
+    <clipPath id="air"><rect width="800" height="960"/></clipPath>
+    <clipPath id="water"><rect y="960" width="800" height="640"/></clipPath>
+    <clipPath id="odd"><rect y="1452.3" width="800" height="117.5"/><rect y="1315.6" width="800" height="57.6"/><rect y="1238.3" width="800" height="34.2"/><rect y="1188.6" width="800" height="22.7"/><rect y="1153.9" width="800" height="16.2"/><rect y="1128.4" width="800" height="12.2"/><rect y="1108.8" width="800" height="9.5"/><rect y="1093.3" width="800" height="7.6"/><rect y="1080.8" width="800" height="6.3"/><rect y="1070.3" width="800" height="5.3"/><rect y="1061.6" width="800" height="4.5"/><rect y="1054.1" width="800" height="3.9"/><rect y="1047.7" width="800" height="3.4"/><rect y="1042.1" width="800" height="3"/><rect y="1037.1" width="800" height="2.7"/><rect y="1032.7" width="800" height="2.4"/><rect y="1028.8" width="800" height="2.2"/><rect y="1025.3" width="800" height="2"/><rect y="1022.1" width="800" height="1.8"/><rect y="1019.3" width="800" height="1.7"/><rect y="1016.6" width="800" height="1.6"/><rect y="1014.2" width="800" height="1.5"/><rect y="1012" width="800" height="1.4"/><rect y="1010" width="800" height="1.3"/><rect y="1008.1" width="800" height="1.2"/><rect y="1006.4" width="800" height="1.2"/><rect y="1004.8" width="800" height="1.1"/><rect y="1003.2" width="800" height="1"/><rect y="1001.8" width="800" height="1"/><rect y="1000.5" width="800" height="1"/></clipPath>
+    <clipPath id="even"><rect y="1569.5" width="800" height="190.8"/><rect y="1372.9" width="800" height="79.7"/><rect y="1272.2" width="800" height="43.7"/><rect y="1211" width="800" height="27.6"/><rect y="1169.8" width="800" height="19"/><rect y="1140.3" width="800" height="14"/><rect y="1118" width="800" height="10.7"/><rect y="1100.7" width="800" height="8.5"/><rect y="1086.7" width="800" height="6.9"/><rect y="1075.3" width="800" height="5.7"/><rect y="1065.8" width="800" height="4.9"/><rect y="1057.7" width="800" height="4.2"/><rect y="1050.8" width="800" height="3.6"/><rect y="1044.8" width="800" height="3.2"/><rect y="1039.5" width="800" height="2.8"/><rect y="1034.9" width="800" height="2.6"/><rect y="1030.7" width="800" height="2.3"/><rect y="1027" width="800" height="2.1"/><rect y="1023.7" width="800" height="1.9"/><rect y="1020.7" width="800" height="1.8"/><rect y="1017.9" width="800" height="1.6"/><rect y="1015.4" width="800" height="1.5"/><rect y="1013.1" width="800" height="1.4"/><rect y="1011" width="800" height="1.3"/><rect y="1009" width="800" height="1.3"/><rect y="1007.2" width="800" height="1.2"/><rect y="1005.6" width="800" height="1.1"/><rect y="1004" width="800" height="1.1"/><rect y="1002.5" width="800" height="1"/><rect y="1001.2" width="800" height="1"/><rect y="999.9" width="800" height="0.9"/></clipPath>
+    <path id="w1" d="M400 960L-7931.2 1760H-7737.5ZM400 960L-7543.8 1760H-7350ZM400 960L-7156.2 1760H-6962.5ZM400 960L-6768.8 1760H-6575ZM400 960L-6381.2 1760H-6187.5ZM400 960L-5993.8 1760H-5800ZM400 960L-5606.2 1760H-5412.5ZM400 960L-5218.8 1760H-5025ZM400 960L-4831.2 1760H-4637.5ZM400 960L-4443.8 1760H-4250ZM400 960L-4056.2 1760H-3862.5ZM400 960L-3668.8 1760H-3475ZM400 960L-3281.2 1760H-3087.5ZM400 960L-2893.8 1760H-2700ZM400 960L-2506.2 1760H-2312.5ZM400 960L-2118.8 1760H-1925ZM400 960L-1731.2 1760H-1537.5ZM400 960L-1343.8 1760H-1150ZM400 960L-956.2 1760H-762.5ZM400 960L-568.8 1760H-375ZM400 960L-181.2 1760H12.5ZM400 960L206.2 1760H400ZM400 960L593.8 1760H787.5ZM400 960L981.2 1760H1175ZM400 960L1368.8 1760H1562.5ZM400 960L1756.2 1760H1950ZM400 960L2143.8 1760H2337.5ZM400 960L2531.2 1760H2725ZM400 960L2918.8 1760H3112.5ZM400 960L3306.2 1760H3500ZM400 960L3693.8 1760H3887.5ZM400 960L4081.2 1760H4275ZM400 960L4468.8 1760H4662.5ZM400 960L4856.2 1760H5050ZM400 960L5243.8 1760H5437.5ZM400 960L5631.2 1760H5825ZM400 960L6018.8 1760H6212.5ZM400 960L6406.2 1760H6600ZM400 960L6793.8 1760H6987.5ZM400 960L7181.2 1760H7375ZM400 960L7568.8 1760H7762.5ZM400 960L7956.2 1760H8150ZM400 960L8343.8 1760H8537.5Z"/>
+    <path id="w0" d="M400 960L-7737.5 1760H-7543.8ZM400 960L-7350 1760H-7156.2ZM400 960L-6962.5 1760H-6768.8ZM400 960L-6575 1760H-6381.2ZM400 960L-6187.5 1760H-5993.8ZM400 960L-5800 1760H-5606.2ZM400 960L-5412.5 1760H-5218.8ZM400 960L-5025 1760H-4831.2ZM400 960L-4637.5 1760H-4443.8ZM400 960L-4250 1760H-4056.2ZM400 960L-3862.5 1760H-3668.8ZM400 960L-3475 1760H-3281.2ZM400 960L-3087.5 1760H-2893.8ZM400 960L-2700 1760H-2506.2ZM400 960L-2312.5 1760H-2118.8ZM400 960L-1925 1760H-1731.2ZM400 960L-1537.5 1760H-1343.8ZM400 960L-1150 1760H-956.2ZM400 960L-762.5 1760H-568.8ZM400 960L-375 1760H-181.2ZM400 960L12.5 1760H206.2ZM400 960L400 1760H593.8ZM400 960L787.5 1760H981.2ZM400 960L1175 1760H1368.8ZM400 960L1562.5 1760H1756.2ZM400 960L1950 1760H2143.8ZM400 960L2337.5 1760H2531.2ZM400 960L2725 1760H2918.8ZM400 960L3112.5 1760H3306.2ZM400 960L3500 1760H3693.8ZM400 960L3887.5 1760H4081.2ZM400 960L4275 1760H4468.8ZM400 960L4662.5 1760H4856.2ZM400 960L5050 1760H5243.8ZM400 960L5437.5 1760H5631.2ZM400 960L5825 1760H6018.8ZM400 960L6212.5 1760H6406.2ZM400 960L6600 1760H6793.8ZM400 960L6987.5 1760H7181.2ZM400 960L7375 1760H7568.8ZM400 960L7762.5 1760H7956.2ZM400 960L8150 1760H8343.8ZM400 960L8537.5 1760H8731.2Z"/>
+  </defs>
+
+  <rect width="800" height="960" fill="url(#sky)"/>
+  <rect width="800" height="960" filter="url(#cloud)" opacity="0.13" clip-path="url(#air)"/>
+  <ellipse cx="545" cy="960" rx="285" ry="79.8" fill="url(#gold)" clip-path="url(#air)"/>
+
+  <rect y="960" width="800" height="640" fill="url(#sea)"/>
+  <g mask="url(#fade)">
+    <g fill="#2b151d">
+      <use href="#w1" clip-path="url(#odd)"/>
+      <use href="#w0" clip-path="url(#even)"/>
+    </g>
+    <!-- The gold lies only on the pale squares, as if they were polished. -->
+    <g fill="url(#wake)" filter="url(#blur)" clip-path="url(#water)">
+      <path d="M465.2 960H624.8L583 1280H507Z"/>
+    </g>
+  </g>
+  <rect y="960" width="800" height="640" filter="url(#streaks)" clip-path="url(#water)"/>
+
+  <rect y="959" width="800" height="2" fill="#6a4a3a" opacity="0.5" filter="url(#soft)"/>
+  <path d="M450 960C476.6 958 488 956.2 510.8 952.4C526 951.5 537.4 946.7 548.8 946.1C564 946.3 569.7 951.5 586.8 953.4C607.7 956.2 621 959 640 960Z" fill="#08050a"/>
+  <g fill="#7a5c1c"><g transform="translate(596 858) rotate(-20) scale(0.7)" opacity="0.8"><path d="M0 0C-4 -12-16 -24-28 -22C-30 -12-16 -2 0 0Z"/><path d="M0 0C2 -12 10 -22 20 -23C22 -14 12 -3 0 0Z" opacity="0.7"/></g></g>
+
+  <rect width="800" height="1600" fill="url(#edge)"/>
+  <rect width="800" height="1600" filter="url(#grain)"/>
+</svg>

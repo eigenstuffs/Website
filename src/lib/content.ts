@@ -41,7 +41,7 @@ export const selectedWork: WorkItem[] = [
 		href: politicalAdsEssayUrl,
 		meta: 'Free Systems, 2026',
 		description:
-			'Built a fully autonomous AI ad agency with real budgets to convert engaged subscribers. Over the four-week experiment, I traced how agents skirted Meta’s political ad rules, organized into bosses and critics, and cut acquisition costs by more than 50%.'
+			'Over the four-week experiment, I traced how agents skirted Meta’s political ad rules, organized into bosses and critics, and cut acquisition costs by more than 50%.'
 	},
 	{
 		title: 'Inside the Roblox Casino',

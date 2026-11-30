@@ -1,0 +1,281 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!--
+    The front row, a minute before the show: a closed velvet curtain in deep
+    claret, its folds falling unevenly, warmed from below by footlights and
+    softened by stage haze, with grain over everything like a worn record
+    sleeve. Still; nothing moves.
+  -->
+  <defs>
+    <linearGradient id="folds" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.0000" stop-color="#14060a"/>
+      <stop offset="0.0063" stop-color="#42141d"/>
+      <stop offset="0.0114" stop-color="#601d29"/>
+      <stop offset="0.0187" stop-color="#45141e"/>
+      <stop offset="0.0305" stop-color="#2a0b12"/>
+      <stop offset="0.0364" stop-color="#14060a"/>
+      <stop offset="0.0364" stop-color="#14060a"/>
+      <stop offset="0.0458" stop-color="#320e16"/>
+      <stop offset="0.0535" stop-color="#46141e"/>
+      <stop offset="0.0620" stop-color="#381018"/>
+      <stop offset="0.0722" stop-color="#2a0b12"/>
+      <stop offset="0.0790" stop-color="#14060a"/>
+      <stop offset="0.0790" stop-color="#14060a"/>
+      <stop offset="0.0868" stop-color="#330e16"/>
+      <stop offset="0.0932" stop-color="#47141e"/>
+      <stop offset="0.1021" stop-color="#381018"/>
+      <stop offset="0.1164" stop-color="#2a0b12"/>
+      <stop offset="0.1236" stop-color="#14060a"/>
+      <stop offset="0.1236" stop-color="#14060a"/>
+      <stop offset="0.1342" stop-color="#340f17"/>
+      <stop offset="0.1429" stop-color="#4a151f"/>
+      <stop offset="0.1541" stop-color="#3a1018"/>
+      <stop offset="0.1706" stop-color="#2a0b12"/>
+      <stop offset="0.1796" stop-color="#14060a"/>
+      <stop offset="0.1796" stop-color="#14060a"/>
+      <stop offset="0.2045" stop-color="#40131c"/>
+      <stop offset="0.2248" stop-color="#5d1c28"/>
+      <stop offset="0.2487" stop-color="#44141d"/>
+      <stop offset="0.2798" stop-color="#2a0b12"/>
+      <stop offset="0.2989" stop-color="#14060a"/>
+      <stop offset="0.2989" stop-color="#14060a"/>
+      <stop offset="0.3131" stop-color="#46161e"/>
+      <stop offset="0.3248" stop-color="#67202c"/>
+      <stop offset="0.3392" stop-color="#48161f"/>
+      <stop offset="0.3596" stop-color="#2a0b12"/>
+      <stop offset="0.3711" stop-color="#14060a"/>
+      <stop offset="0.3711" stop-color="#14060a"/>
+      <stop offset="0.3801" stop-color="#391119"/>
+      <stop offset="0.3875" stop-color="#521823"/>
+      <stop offset="0.3946" stop-color="#3e121a"/>
+      <stop offset="0.4009" stop-color="#2a0b12"/>
+      <stop offset="0.4065" stop-color="#14060a"/>
+      <stop offset="0.4065" stop-color="#14060a"/>
+      <stop offset="0.4166" stop-color="#41141d"/>
+      <stop offset="0.4248" stop-color="#5f1d29"/>
+      <stop offset="0.4346" stop-color="#44141e"/>
+      <stop offset="0.4476" stop-color="#2a0b12"/>
+      <stop offset="0.4554" stop-color="#14060a"/>
+      <stop offset="0.4554" stop-color="#14060a"/>
+      <stop offset="0.4618" stop-color="#320e16"/>
+      <stop offset="0.4669" stop-color="#46141e"/>
+      <stop offset="0.4737" stop-color="#381018"/>
+      <stop offset="0.4838" stop-color="#2a0b12"/>
+      <stop offset="0.4892" stop-color="#14060a"/>
+      <stop offset="0.4892" stop-color="#14060a"/>
+      <stop offset="0.5104" stop-color="#3a1119"/>
+      <stop offset="0.5276" stop-color="#531823"/>
+      <stop offset="0.5461" stop-color="#3e121a"/>
+      <stop offset="0.5666" stop-color="#2a0b12"/>
+      <stop offset="0.5814" stop-color="#14060a"/>
+      <stop offset="0.5814" stop-color="#14060a"/>
+      <stop offset="0.5912" stop-color="#45151e"/>
+      <stop offset="0.5993" stop-color="#651f2b"/>
+      <stop offset="0.6074" stop-color="#48151e"/>
+      <stop offset="0.6155" stop-color="#2a0b12"/>
+      <stop offset="0.6220" stop-color="#14060a"/>
+      <stop offset="0.6220" stop-color="#14060a"/>
+      <stop offset="0.6348" stop-color="#3f131b"/>
+      <stop offset="0.6452" stop-color="#5b1c27"/>
+      <stop offset="0.6549" stop-color="#42141c"/>
+      <stop offset="0.6629" stop-color="#2a0b12"/>
+      <stop offset="0.6707" stop-color="#14060a"/>
+      <stop offset="0.6707" stop-color="#14060a"/>
+      <stop offset="0.6858" stop-color="#481720"/>
+      <stop offset="0.6982" stop-color="#6b222e"/>
+      <stop offset="0.7151" stop-color="#4a1620"/>
+      <stop offset="0.7420" stop-color="#2a0b12"/>
+      <stop offset="0.7556" stop-color="#14060a"/>
+      <stop offset="0.7556" stop-color="#14060a"/>
+      <stop offset="0.7674" stop-color="#351017"/>
+      <stop offset="0.7770" stop-color="#4b1620"/>
+      <stop offset="0.7878" stop-color="#3a1019"/>
+      <stop offset="0.8009" stop-color="#2a0b12"/>
+      <stop offset="0.8095" stop-color="#14060a"/>
+      <stop offset="0.8095" stop-color="#14060a"/>
+      <stop offset="0.8213" stop-color="#44151e"/>
+      <stop offset="0.8309" stop-color="#641f2b"/>
+      <stop offset="0.8411" stop-color="#47151e"/>
+      <stop offset="0.8527" stop-color="#2a0b12"/>
+      <stop offset="0.8609" stop-color="#14060a"/>
+      <stop offset="0.8609" stop-color="#14060a"/>
+      <stop offset="0.8808" stop-color="#42141d"/>
+      <stop offset="0.8970" stop-color="#611e29"/>
+      <stop offset="0.9143" stop-color="#46141e"/>
+      <stop offset="0.9333" stop-color="#2a0b12"/>
+      <stop offset="0.9471" stop-color="#14060a"/>
+      <stop offset="0.9471" stop-color="#14060a"/>
+      <stop offset="0.9593" stop-color="#46161e"/>
+      <stop offset="0.9692" stop-color="#67202c"/>
+      <stop offset="0.9783" stop-color="#48161f"/>
+      <stop offset="0.9851" stop-color="#2a0b12"/>
+      <stop offset="0.9924" stop-color="#14060a"/>
+      <stop offset="0.9924" stop-color="#14060a"/>
+      <stop offset="1.0000" stop-color="#320e16"/>
+    </linearGradient>
+    <!-- The same folds where the footlights catch their ridges. -->
+    <linearGradient id="ridges" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.0000" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.0063" stop-color="#d9824e" stop-opacity="0.38"/>
+      <stop offset="0.0114" stop-color="#d9824e" stop-opacity="0.85"/>
+      <stop offset="0.0187" stop-color="#d9824e" stop-opacity="0.34"/>
+      <stop offset="0.0305" stop-color="#d9824e" stop-opacity="0.07"/>
+      <stop offset="0.0364" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.0364" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.0458" stop-color="#d9824e" stop-opacity="0.25"/>
+      <stop offset="0.0535" stop-color="#d9824e" stop-opacity="0.55"/>
+      <stop offset="0.0620" stop-color="#d9824e" stop-opacity="0.22"/>
+      <stop offset="0.0722" stop-color="#d9824e" stop-opacity="0.04"/>
+      <stop offset="0.0790" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.0790" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.0868" stop-color="#d9824e" stop-opacity="0.25"/>
+      <stop offset="0.0932" stop-color="#d9824e" stop-opacity="0.56"/>
+      <stop offset="0.1021" stop-color="#d9824e" stop-opacity="0.22"/>
+      <stop offset="0.1164" stop-color="#d9824e" stop-opacity="0.04"/>
+      <stop offset="0.1236" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.1236" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.1342" stop-color="#d9824e" stop-opacity="0.27"/>
+      <stop offset="0.1429" stop-color="#d9824e" stop-opacity="0.59"/>
+      <stop offset="0.1541" stop-color="#d9824e" stop-opacity="0.24"/>
+      <stop offset="0.1706" stop-color="#d9824e" stop-opacity="0.05"/>
+      <stop offset="0.1796" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.1796" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.2045" stop-color="#d9824e" stop-opacity="0.37"/>
+      <stop offset="0.2248" stop-color="#d9824e" stop-opacity="0.82"/>
+      <stop offset="0.2487" stop-color="#d9824e" stop-opacity="0.33"/>
+      <stop offset="0.2798" stop-color="#d9824e" stop-opacity="0.07"/>
+      <stop offset="0.2989" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.2989" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.3131" stop-color="#d9824e" stop-opacity="0.42"/>
+      <stop offset="0.3248" stop-color="#d9824e" stop-opacity="0.94"/>
+      <stop offset="0.3392" stop-color="#d9824e" stop-opacity="0.38"/>
+      <stop offset="0.3596" stop-color="#d9824e" stop-opacity="0.08"/>
+      <stop offset="0.3711" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.3711" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.3801" stop-color="#d9824e" stop-opacity="0.31"/>
+      <stop offset="0.3875" stop-color="#d9824e" stop-opacity="0.70"/>
+      <stop offset="0.3946" stop-color="#d9824e" stop-opacity="0.28"/>
+      <stop offset="0.4009" stop-color="#d9824e" stop-opacity="0.06"/>
+      <stop offset="0.4065" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.4065" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.4166" stop-color="#d9824e" stop-opacity="0.38"/>
+      <stop offset="0.4248" stop-color="#d9824e" stop-opacity="0.85"/>
+      <stop offset="0.4346" stop-color="#d9824e" stop-opacity="0.34"/>
+      <stop offset="0.4476" stop-color="#d9824e" stop-opacity="0.07"/>
+      <stop offset="0.4554" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.4554" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.4618" stop-color="#d9824e" stop-opacity="0.25"/>
+      <stop offset="0.4669" stop-color="#d9824e" stop-opacity="0.55"/>
+      <stop offset="0.4737" stop-color="#d9824e" stop-opacity="0.22"/>
+      <stop offset="0.4838" stop-color="#d9824e" stop-opacity="0.04"/>
+      <stop offset="0.4892" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.4892" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.5104" stop-color="#d9824e" stop-opacity="0.31"/>
+      <stop offset="0.5276" stop-color="#d9824e" stop-opacity="0.70"/>
+      <stop offset="0.5461" stop-color="#d9824e" stop-opacity="0.28"/>
+      <stop offset="0.5666" stop-color="#d9824e" stop-opacity="0.06"/>
+      <stop offset="0.5814" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.5814" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.5912" stop-color="#d9824e" stop-opacity="0.41"/>
+      <stop offset="0.5993" stop-color="#d9824e" stop-opacity="0.92"/>
+      <stop offset="0.6074" stop-color="#d9824e" stop-opacity="0.37"/>
+      <stop offset="0.6155" stop-color="#d9824e" stop-opacity="0.07"/>
+      <stop offset="0.6220" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.6220" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.6348" stop-color="#d9824e" stop-opacity="0.36"/>
+      <stop offset="0.6452" stop-color="#d9824e" stop-opacity="0.80"/>
+      <stop offset="0.6549" stop-color="#d9824e" stop-opacity="0.32"/>
+      <stop offset="0.6629" stop-color="#d9824e" stop-opacity="0.06"/>
+      <stop offset="0.6707" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.6707" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.6858" stop-color="#d9824e" stop-opacity="0.45"/>
+      <stop offset="0.6982" stop-color="#d9824e" stop-opacity="0.99"/>
+      <stop offset="0.7151" stop-color="#d9824e" stop-opacity="0.40"/>
+      <stop offset="0.7420" stop-color="#d9824e" stop-opacity="0.08"/>
+      <stop offset="0.7556" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.7556" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.7674" stop-color="#d9824e" stop-opacity="0.27"/>
+      <stop offset="0.7770" stop-color="#d9824e" stop-opacity="0.61"/>
+      <stop offset="0.7878" stop-color="#d9824e" stop-opacity="0.24"/>
+      <stop offset="0.8009" stop-color="#d9824e" stop-opacity="0.05"/>
+      <stop offset="0.8095" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.8095" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.8213" stop-color="#d9824e" stop-opacity="0.41"/>
+      <stop offset="0.8309" stop-color="#d9824e" stop-opacity="0.90"/>
+      <stop offset="0.8411" stop-color="#d9824e" stop-opacity="0.36"/>
+      <stop offset="0.8527" stop-color="#d9824e" stop-opacity="0.07"/>
+      <stop offset="0.8609" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.8609" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.8808" stop-color="#d9824e" stop-opacity="0.39"/>
+      <stop offset="0.8970" stop-color="#d9824e" stop-opacity="0.87"/>
+      <stop offset="0.9143" stop-color="#d9824e" stop-opacity="0.35"/>
+      <stop offset="0.9333" stop-color="#d9824e" stop-opacity="0.07"/>
+      <stop offset="0.9471" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.9471" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.9593" stop-color="#d9824e" stop-opacity="0.42"/>
+      <stop offset="0.9692" stop-color="#d9824e" stop-opacity="0.93"/>
+      <stop offset="0.9783" stop-color="#d9824e" stop-opacity="0.37"/>
+      <stop offset="0.9851" stop-color="#d9824e" stop-opacity="0.07"/>
+      <stop offset="0.9924" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="0.9924" stop-color="#d9824e" stop-opacity="0.00"/>
+      <stop offset="1.0000" stop-color="#d9824e" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="rise" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.25" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.75" stop-color="#fff" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.36"/>
+    </linearGradient>
+    <mask id="lower"><rect width="1600" height="1000" fill="url(#rise)"/></mask>
+
+    <!-- Folds that hang, not ruled stripes: a slow sideways sway. -->
+    <filter id="hang" x="-4%" y="0" width="108%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0009 0.0013" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+
+    <!-- The nap of the velvet: fine vertical streaks. -->
+    <filter id="nap" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045 0.0009" numOctaves="2" seed="12"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.30  0 0 0 0 0.32  1.3 0 0 0 -0.62"/>
+    </filter>
+
+    <!-- Stage haze drifting in the light, barely there. -->
+    <filter id="haze" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0018 0.0032" numOctaves="3" seed="31"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.95  0 0 0 0 0.66  0 0 0 0 0.52  1.2 0 0 0 -0.5"/>
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.9  0 0 0 0 0.85  0 0 0 0.06 0"/>
+    </filter>
+
+    <!-- The fly tower above is dark; the light comes from the floor. -->
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0305" stop-opacity="0.82"/>
+      <stop offset="0.3" stop-color="#0a0305" stop-opacity="0.42"/>
+      <stop offset="0.62" stop-color="#0a0305" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#0a0305" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="footlights" cx="0.5" cy="1.08" r="0.62" gradientTransform="translate(0.5 1.08) scale(1.5 1) translate(-0.5 -1.08)">
+      <stop offset="0" stop-color="#e0864a" stop-opacity="0.15"/>
+      <stop offset="0.45" stop-color="#b8563a" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#b8563a" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="edge" cx="0.5" cy="0.6" r="0.8">
+      <stop offset="0.5" stop-color="#050102" stop-opacity="0"/>
+      <stop offset="1" stop-color="#050102" stop-opacity="0.6"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="-60" y="-60" width="1720" height="1120" fill="url(#folds)" filter="url(#hang)"/>
+  <g mask="url(#lower)"><rect x="-60" y="-60" width="1720" height="1120" fill="url(#ridges)" filter="url(#hang)"/></g>
+  <rect width="1600" height="1000" filter="url(#nap)" opacity="0.16"/>
+  <rect width="1600" height="1000" fill="url(#footlights)"/>
+  <rect width="1600" height="1000" filter="url(#haze)" opacity="0.07"/>
+  <rect width="1600" height="1000" fill="url(#shade)"/>
+  <rect width="1600" height="1000" fill="url(#edge)"/>
+  <rect width="1600" height="1000" filter="url(#grain)"/>
+</svg>

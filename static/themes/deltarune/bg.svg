@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1000" preserveAspectRatio="xMidYMid slice">
+  <!--
+    A world beneath a world: a violet dusk over a dark floor, and from the
+    far point where the floor meets the sky a column of dark light rising
+    and dissolving overhead, mirrored faintly in the floor. The tiled floor
+    itself is drawn in CSS so it can drift. Still; nothing here moves.
+    The horizon is at y = 600 (60% of the height). The left and right edges
+    fade to the page colour so wide screens can show bare margin.
+  -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#060509"/>
+      <stop offset="0.55" stop-color="#0b0914"/>
+      <stop offset="0.85" stop-color="#110d1e"/>
+      <stop offset="1" stop-color="#1c1532"/>
+    </linearGradient>
+    <!-- Haze over the floor: thick at the horizon, clearing toward you. -->
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1430"/>
+      <stop offset="0.04" stop-color="#110d1f"/>
+      <stop offset="0.12" stop-color="#0c0a16" stop-opacity="0.92"/>
+      <stop offset="0.3" stop-color="#0a0812" stop-opacity="0.6"/>
+      <stop offset="0.6" stop-color="#08070e" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#08070e" stop-opacity="0.45"/>
+    </linearGradient>
+
+    <!-- Light pooled along the horizon, brightest under the column. -->
+    <radialGradient id="dawn" cx="1200" cy="600" r="760" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 600) scale(1 0.14) translate(0 -600)">
+      <stop offset="0" stop-color="#4a3a7e" stop-opacity="0.5"/>
+      <stop offset="0.35" stop-color="#2c2152" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#2c2152" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- The column: dark at the core, lit at its edges. -->
+    <linearGradient id="column" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6a58b0" stop-opacity="0"/>
+      <stop offset="0.2" stop-color="#7563bd" stop-opacity="0.6"/>
+      <stop offset="0.3" stop-color="#2a2048" stop-opacity="0.75"/>
+      <stop offset="0.5" stop-color="#040308" stop-opacity="0.95"/>
+      <stop offset="0.7" stop-color="#2a2048" stop-opacity="0.75"/>
+      <stop offset="0.8" stop-color="#7563bd" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#6a58b0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rise" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.22"/>
+    </linearGradient>
+    <mask id="riseMask" maskUnits="userSpaceOnUse" x="0" y="0" width="2400" height="600">
+      <rect x="0" y="0" width="2400" height="600" fill="url(#rise)"/>
+    </mask>
+    <linearGradient id="sink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="sinkMask" maskUnits="userSpaceOnUse" x="0" y="600" width="2400" height="400">
+      <rect x="0" y="600" width="2400" height="400" fill="url(#sink)"/>
+    </mask>
+
+    <!-- Rising: stretch the column's edges into long vertical wisps. -->
+    <filter id="wisp" x="-60%" y="-5%" width="220%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.0016" numOctaves="3" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" scale="70" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="soft" x="-60%" y="-5%" width="220%" height="110%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+
+    <!-- Slow violet weather in the sky. -->
+    <filter id="cloud" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0011 0.0042" numOctaves="4" seed="31"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.33  0 0 0 0 0.72  1.2 0 0 0 -0.6"/>
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="8" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.8  0 0 0 0 0.78  0 0 0 0 1  0 0 0 0.06 0"/>
+    </filter>
+
+    <radialGradient id="edge" cx="0.5" cy="0.55" r="0.7">
+      <stop offset="0.5" stop-color="#08070e" stop-opacity="0"/>
+      <stop offset="1" stop-color="#08070e" stop-opacity="0.6"/>
+    </radialGradient>
+    <linearGradient id="sides" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#08070e" stop-opacity="1"/>
+      <stop offset="0.12" stop-color="#08070e" stop-opacity="0"/>
+      <stop offset="0.88" stop-color="#08070e" stop-opacity="0"/>
+      <stop offset="1" stop-color="#08070e" stop-opacity="1"/>
+    </linearGradient>
+
+    <!-- The floor is lit only in a pool around the column's foot. -->
+    <radialGradient id="pool" cx="1200" cy="780" r="760" gradientUnits="userSpaceOnUse" gradientTransform="translate(1200 780) scale(1 0.5) translate(-1200 -780)">
+      <stop offset="0.3" stop-color="#08070e" stop-opacity="0"/>
+      <stop offset="0.7" stop-color="#08070e" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#08070e" stop-opacity="0.94"/>
+    </radialGradient>
+
+    <clipPath id="air"><rect width="2400" height="600"/></clipPath>
+    <clipPath id="below"><rect y="600" width="2400" height="400"/></clipPath>
+  </defs>
+
+  <rect width="2400" height="600" fill="url(#sky)"/>
+  <rect width="2400" height="600" filter="url(#cloud)" opacity="0.16" clip-path="url(#air)"/>
+  <rect y="600" width="2400" height="400" fill="url(#ground)"/>
+  <rect y="600" width="2400" height="400" fill="url(#pool)"/>
+  <rect width="2400" height="1000" fill="url(#dawn)"/>
+
+  <!-- The column rising, widening as it climbs, then thinning to nothing. -->
+  <g clip-path="url(#air)" mask="url(#riseMask)">
+    <path d="M1150 604 C1140 420 1110 220 1060 -20 L1340 -20 C1290 220 1260 420 1250 604 Z" fill="url(#column)" filter="url(#soft)" opacity="0.5"/>
+    <path d="M1160 604 C1150 420 1120 220 1075 -20 L1325 -20 C1280 220 1250 420 1240 604 Z" fill="url(#column)" filter="url(#wisp)" opacity="0.75"/>
+  </g>
+
+  <!-- Its reflection, short and faint, in the floor. -->
+  <g clip-path="url(#below)" mask="url(#sinkMask)">
+    <path d="M1160 596 C1155 700 1140 820 1120 1000 L1280 1000 C1260 820 1245 700 1240 596 Z" fill="url(#column)" filter="url(#soft)" opacity="0.6"/>
+  </g>
+
+  <!-- Where the column meets the floor. -->
+  <ellipse cx="1200" cy="602" rx="150" ry="10" fill="#8c7bd0" opacity="0.18" filter="url(#soft)"/>
+  <rect y="599" width="2400" height="2" fill="#5b4a92" opacity="0.35"/>
+
+  <rect width="2400" height="1000" fill="url(#edge)"/>
+  <rect width="2400" height="1000" fill="url(#sides)"/>
+  <rect width="2400" height="1000" filter="url(#grain)"/>
+</svg>

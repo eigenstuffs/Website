@@ -3,6 +3,10 @@
 	import { page } from '$app/stores';
 	import '../app.css';
 
+	// Every theme in src/lib/themes is loaded, each scoped to
+	// :root[data-theme='name'], so only the active one applies.
+	import.meta.glob('$lib/themes/*.css', { eager: true });
+
 	/** The private notes app fills the viewport and brings its own chrome. */
 	$: isApp = $page.url.pathname.startsWith('/notes');
 </script>

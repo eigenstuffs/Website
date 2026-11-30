@@ -1,0 +1,8 @@
+/*
+ * The night sea: a grey sky over black water, white text, yellow marks.
+ * Its look is the base stylesheet (src/app.css and static/bg.svg), so this
+ * theme only needs a name: ?theme=sea.
+ */
+:root[data-theme='sea'] {
+	--bg-art: url(/bg.svg);
+}
