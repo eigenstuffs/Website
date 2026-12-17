@@ -1,23 +1,28 @@
 <!doctype html>
-<html lang="en" data-theme="board">
+<html lang="en" data-theme="sunroom">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
 		<link rel="alternate icon" href="%sveltekit.assets%/favicon.png" />
 		<link rel="alternate" type="text/markdown" href="%sveltekit.assets%/llms.txt" title="llms.txt" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="theme-color" content="#0a0609" />
+		<meta name="theme-color" content="#f5f0e6" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
 			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap"
+			href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
 		/>
-		<link rel="preload" href="%sveltekit.assets%/bg.svg" as="image" type="image/svg+xml" />
+		<link
+			rel="preload"
+			href="%sveltekit.assets%/themes/sunroom/bg.svg"
+			as="image"
+			type="image/svg+xml"
+		/>
 		<script>
-			// Themes live in src/lib/themes. The site opens in the board theme (set on
+			// Themes live in src/lib/themes. The site opens in the sunroom theme (set on
 			// <html> above); ?theme=name switches this tab to another, for
-			// example ?theme=sea for the night sea, and ?theme= returns to the
+			// example ?theme=board or ?theme=sea, and ?theme= returns to the
 			// default.
 			(function () {
 				var p = new URLSearchParams(location.search).get('theme');

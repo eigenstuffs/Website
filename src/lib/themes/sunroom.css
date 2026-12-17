@@ -1,0 +1,154 @@
+/*
+ * Sunroom: warm plaster in afternoon window light, Palatino serif matching the
+ * CV, and deep pine green for anything you can follow. Still; nothing moves.
+ */
+:root[data-theme='sunroom'] {
+	color-scheme: light;
+
+	--night: #f5f0e6;
+	--text: #221e1a;
+	--muted: #6d6459;
+	--rule: #ded5c5;
+	--mark: #215743;
+	--ink-on-mark: #faf8f3;
+	--bg-art: url(/themes/sunroom/bg.svg);
+
+	/* The window light is already softened in the SVG; keep paper tooth crisp. */
+	--fuzz: 0px;
+	--grain: 0.05;
+
+	--font: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Newsreader', Georgia, serif;
+	--fs: 1.0625rem;
+	--line: 1.72;
+	--gap: 1.25rem;
+	--column: 37rem;
+	--top: clamp(3.5rem, 12vh, 6.5rem);
+}
+
+@media (max-aspect-ratio: 4/5) {
+	:root[data-theme='sunroom'] {
+		--bg-art: url(/themes/sunroom/bg-tall.svg);
+	}
+}
+
+/* Serif readability and kerning. */
+:root[data-theme='sunroom'] body {
+	font-feature-settings: 'kern', 'liga';
+}
+
+/* Stronger emphasis so bold prose stands out clearly in Palatino. */
+:root[data-theme='sunroom'] strong {
+	font-weight: 600;
+}
+
+/* Softer pine underline that fills cleanly on hover. */
+:root[data-theme='sunroom'] a {
+	text-decoration-color: color-mix(in srgb, var(--mark) 50%, transparent);
+	text-underline-offset: 0.24em;
+}
+
+:root[data-theme='sunroom'] a:hover {
+	text-decoration-color: transparent;
+}
+
+/* Site header: quiet larger name, muted menu line, thin rule below. */
+:root[data-theme='sunroom'] .column > header {
+	margin-block-end: 0.5rem;
+}
+
+:root[data-theme='sunroom'] .column > header > h1,
+:root[data-theme='sunroom'] .column > header > p {
+	font-size: 1.38em;
+	font-weight: 500;
+	letter-spacing: -0.015em;
+	line-height: 1.3;
+	margin-block-end: 0.45rem;
+}
+
+:root[data-theme='sunroom'] .column > header .menus {
+	font-size: 0.88em;
+	color: var(--muted);
+	gap: 0.25rem 1.4rem;
+	padding-block-end: 0.9rem;
+	border-block-end: 1px solid var(--rule);
+}
+
+:root[data-theme='sunroom'] .column > header nav ul {
+	gap: 0 1.25rem;
+}
+
+:root[data-theme='sunroom'] .column > header nav a[aria-current='page'] {
+	background: transparent;
+	color: var(--mark);
+	font-style: italic;
+	text-decoration-color: transparent;
+}
+
+:root[data-theme='sunroom'] .column > header nav a[aria-current='page']:hover {
+	background: var(--mark);
+	color: var(--ink-on-mark);
+}
+
+/* Research items: crisp title, muted venue/coauthors, breathable description. */
+:root[data-theme='sunroom'] #main > div > h3 {
+	font-weight: 500;
+	margin-block-end: 0.15rem;
+}
+
+:root[data-theme='sunroom'] #main > div > p:first-of-type:not(:last-of-type) {
+	font-size: 0.88em;
+	color: var(--muted);
+	margin-block-end: 0.35rem;
+}
+
+/* Blog index: tabular mono dates paired with serif titles. */
+:root[data-theme='sunroom'] #main > ul {
+	column-gap: 1.5rem;
+	row-gap: 0.5rem;
+	align-items: baseline;
+}
+
+:root[data-theme='sunroom'] #main > ul time {
+	font-family: var(--font-mono);
+	font-size: 0.78em;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Individual blog post header. */
+:root[data-theme='sunroom'] #main > header {
+	margin-block-end: 0.25rem;
+}
+
+:root[data-theme='sunroom'] #main > header h1 {
+	font-size: 1.28em;
+	font-weight: 500;
+	letter-spacing: -0.01em;
+	line-height: 1.35;
+	margin-block-end: 0.2rem;
+}
+
+:root[data-theme='sunroom'] #main > header time {
+	font-family: var(--font-mono);
+	font-size: 0.78em;
+	color: var(--muted);
+}
+
+:root[data-theme='sunroom'] #main code {
+	font-family: var(--font-mono);
+	font-size: 0.85em;
+}
+
+:root[data-theme='sunroom'] #main blockquote {
+	margin: 0;
+	padding-inline-start: 1rem;
+	border-inline-start: 2px solid var(--rule);
+	color: var(--muted);
+}
+
+@media (max-width: 600px) {
+	:root[data-theme='sunroom'] {
+		--fs: 1rem;
+		--top: 2.75rem;
+	}
+}

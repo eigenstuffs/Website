@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!--
+    Afternoon light falling diagonally across a warm plaster wall through a
+    tall window: three quiet panes of soft sun, pale mullions between them,
+    and faint paper tooth over everything. Still; nothing moves.
+  -->
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f3ea"/>
+      <stop offset="0.58" stop-color="#f2ece0"/>
+      <stop offset="1" stop-color="#e8dfd0"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffdf8" stop-opacity="0.92"/>
+      <stop offset="0.68" stop-color="#fffaf0" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#fffaf0" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="corner" cx="0.12" cy="0.88" r="0.72">
+      <stop offset="0" stop-color="#cfc3ae" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#cfc3ae" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sunblur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <!-- Fine plaster and paper tooth. -->
+    <filter id="tooth" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75 0.85" numOctaves="2" seed="7" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.30  0 0 0 0 0.25  0 0 0 0 0.18  0 0 0 0.055 0"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#wall)"/>
+  <rect width="1600" height="1000" fill="url(#corner)"/>
+
+  <!-- Three diagonal window panes of afternoon light. -->
+  <g filter="url(#sunblur)">
+    <polygon points="880,-60 1240,-60 1660,520 1300,660" fill="url(#sun)"/>
+    <polygon points="1295,-60 1620,-60 1660,260 1445,345" fill="url(#sun)" opacity="0.85"/>
+    <polygon points="620,380 1120,200 1460,920 960,1060" fill="url(#sun)" opacity="0.58"/>
+  </g>
+
+  <rect width="1600" height="1000" filter="url(#tooth)"/>
+</svg>
