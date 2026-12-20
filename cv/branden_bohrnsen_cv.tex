@@ -23,7 +23,7 @@
 
 % A section: its label in a narrow left column, its entries beside it.
 \newlength{\cvlabelwidth}
-\setlength{\cvlabelwidth}{1.05in}
+\setlength{\cvlabelwidth}{1.1in}
 \newlength{\cvbodywidth}
 \setlength{\cvbodywidth}{\dimexpr\textwidth-\cvlabelwidth\relax}
 \newenvironment{cvsection}[1]{%
@@ -31,16 +31,18 @@
 	\begin{minipage}[t]{\cvlabelwidth}\raggedright\quiet{#1}\end{minipage}%
 	\begin{minipage}[t]{\cvbodywidth}%
 }{%
-	\end{minipage}\par\vspace{1.6em}%
+	\end{minipage}\par\vspace{1.85em}%
 }
 
 % One line with something on the left and something on the right.
 \newcommand{\row}[2]{#1\hfill#2\par}
 % Space between entries inside a section.
 \newcommand{\between}{\vspace{0.95em}}
+% Subtle sub-heading inside a section.
+\newcommand{\subhead}[1]{\textbf{#1}\par\vspace{0.25em}}
 % A skill: its heading, then what it covers, hanging on the same line.
 \newlength{\cvskillwidth}
-\setlength{\cvskillwidth}{1.1in}
+\setlength{\cvskillwidth}{1.05in}
 \newcommand{\skill}[2]{%
 	\parbox[t]{\cvskillwidth}{\textbf{#1}}%
 	\parbox[t]{\dimexpr\cvbodywidth-\cvskillwidth\relax}{\raggedright #2}\par\vspace{0.4em}}
@@ -48,7 +50,7 @@
 \begin{document}
 
 % ---------------------------------------------------------------- Header
-{\namefont\fontsize{24}{28}\selectfont Branden Bohrnsen}\hfill\quiet{\small Updated November 30, 2026}
+{\namefont\fontsize{24}{28}\selectfont Branden Bohrnsen}\hfill\quiet{\small Updated December 19, 2026}
 \par\vspace{0.9em}
 
 \begin{minipage}[t]{0.5\textwidth}
@@ -59,15 +61,15 @@
 	\quiet{Homepage}\enspace\href{https://www.branden.zip}{www.branden.zip}\par
 	\quiet{GitHub}\enspace\href{https://github.com/eigenstuffs}{/eigenstuffs}
 \end{minipage}
-\par\vspace{2.2em}
+\par\vspace{2.3em}
 
-% ---------------------------------------------------------------- Free Systems
+% ---------------------------------------------------------------- Experience
 \begin{cvsection}{Experience}
+	\row{\textbf{Andreessen Horowitz (a16z)}}{\quiet{Dec. 2026 -- Present}}
+	Contractor, AI Policy\par
+	\between
 	\row{\textbf{Free Systems}}{\quiet{Jan. 2026 -- Present}}
 	\row{PhD Fellow}{\quiet{Stanford GSB \& Hoover Institution}}
-	\vspace{0.35em}
-	\row{\href{https://freesystems.substack.com/p/building-a-fully-automated-political}{\textit{Building a Fully Automated Political Ads Agency}}}{\quiet{2026}}
-	\row{\href{https://freesystems.substack.com/p/inside-the-roblox-casino}{\textit{Inside the Roblox Casino}}, with Andy Hall}{\quiet{2026}}
 \end{cvsection}
 
 % ---------------------------------------------------------------- Education
@@ -79,51 +81,39 @@
 	\row{\textbf{University of California, Los Angeles}}{\quiet{Los Angeles, CA}}
 	\row{B.A. in Political Science, Highest Honors}{\quiet{2022 -- 2024}}
 	Advisor: Michael L. Ross\par
-\end{cvsection}
-
-% ---------------------------------------------------------------- Works in progress
-\begin{cvsection}{Works in\\Progress}
-	\textit{Reducing Polarization with Reflective AI}, with Nikola Banovic, Alain Cohn, and Cesi Cruz\par
-	\vspace{0.3em}
-	\textit{Endogenous Geography: Interest Group Strategy in Local Politics}\par
-	\vspace{0.3em}
-	\textit{Participatory Democracy After AI}\par
+	\quiet{Keck Research Fellow; Stuart C.\ \& Scott L.\ Waugh and Rosalind W.\ Alcott Scholarships}\par
 \end{cvsection}
 
 % ---------------------------------------------------------------- Research
-\begin{cvsection}{Research\\Experience}
-	\row{\textbf{Research Assistant}}{\quiet{University of Michigan}}
-	\row{Brian Min}{\quiet{May 2026 -- Present}}
-	\row{Alexander F. Gazmararian}{\quiet{Jul. 2025 -- Present}}
-	\row{Cesi Cruz}{\quiet{Jan. 2024 -- Present}}
+\begin{cvsection}{Research}
+	\subhead{Selected Writing}
+	\row{\href{https://freesystems.substack.com/p/building-a-fully-automated-political}{\textit{Building a Fully Automated Political Ads Agency}}}{\quiet{Free Systems, 2026}}
+	\vspace{0.25em}
+	\row{\href{https://freesystems.substack.com/p/inside-the-roblox-casino}{\textit{Inside the Roblox Casino}}, with Andy Hall}{\quiet{Free Systems, 2026}}
 	\between
-	\row{\textbf{Research Assistant}}{\quiet{University of California, Los Angeles}}
-	\row{Daniel N. Posner}{\quiet{Jun. 2024 -- Feb. 2026}}
-	\vspace{0.35em}
-	\row{\href{https://doi.org/10.1017/psrm.2026.10097}{\textit{Measuring Interethnic Marriage in Africa}}, \href{https://doi.org/10.7910/DVN/OXLAQH}{replication}}{\quiet{Political Science Research \& Methods, 2026}}
+	\subhead{In Progress}
+	\textit{Reducing Polarization with Reflective AI}, with Nikola Banovic, Alain Cohn, and Cesi Cruz\par
+	\vspace{0.25em}
+	\textit{Litigating the Public: Interest Group Strategy in Local Politics}\par
 \end{cvsection}
 
-% ---------------------------------------------------------------- Teaching
-\begin{cvsection}{Teaching}
-	\row{\textbf{Graduate Student Instructor}}{\quiet{University of Michigan}}
-	\row{POL SCI 370: Political Economy of Climate Change}{\quiet{Fall 2026}}
-	Instructor: Alexander F. Gazmararian\par
+% ---------------------------------------------------------------- Appointments
+\begin{cvsection}{Appointments}
+	\row{\textbf{University of Michigan}}{\quiet{Ann Arbor, MI}}
+	\row{Research Assistant --- Cesi Cruz, Alexander F. Gazmararian, Brian Min}{\quiet{2024 -- Present}}
+	\row{Graduate Student Instructor --- \textit{POL SCI 370: Political Economy of Climate Change}}{\quiet{Fall 2026}}
+	\between
+	\row{\textbf{University of California, Los Angeles}}{\quiet{Los Angeles, CA}}
+	\row{Research Assistant --- Daniel N. Posner}{\quiet{Jun. 2024 -- Feb. 2026}}
+	\vspace{0.25em}
+	\row{\href{https://doi.org/10.1017/psrm.2026.10097}{\textit{Measuring Interethnic Marriage in Africa}}, \href{https://doi.org/10.7910/DVN/OXLAQH}{replication}}{\quiet{Political Science Research \& Methods, 2026}}
 \end{cvsection}
 
 % ---------------------------------------------------------------- Skills
 \begin{cvsection}{Skills}
 	\skill{Programming}{R, Python}
 	\skill{Methods}{Field \& survey experiments, causal inference, large-scale administrative data}
-	\skill{AI agents}{Multi-agent organization and orchestration, autonomous agent experiments, agentic research workflows, LLM evaluation}
-\end{cvsection}
-
-% ---------------------------------------------------------------- Awards
-\begin{cvsection}{Awards}
-	\row{Highest Honors, UCLA Department of Political Science}{\quiet{2024}}
-	\row{Stuart C. and Scott L. Waugh Endowed Scholarship, UCLA College Honors}{\quiet{2024}}
-	\row{Keck Research Fellowship, UCLA Undergraduate Research Center}{\quiet{2023}}
-	\row{Rosalind W. Alcott Scholarship, UCLA College Honors}{\quiet{2023}}
-	\row{Research Revealed, UCLA Undergraduate Research Center}{\quiet{2023}}
+	\skill{AI agents}{Multi-agent orchestration, autonomous agent experiments, agentic research workflows, LLM evaluation}
 \end{cvsection}
 
 \end{document}
