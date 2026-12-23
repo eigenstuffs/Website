@@ -9,6 +9,9 @@
 		EXP1_LIKERT_ITEMS,
 		EXP1_MANIP_OPTIONS,
 		EXP1_TAX_WTP_OPTIONS,
+		EXP2_MANIP_PARTY_OPTIONS,
+		EXP2_MANIP_SOURCE_OPTIONS,
+		EXP2_SOURCE_META,
 		EXP2_STATEMENT,
 		GENDER_OPTIONS,
 		INTEREST_OPTIONS,
@@ -30,10 +33,10 @@
 		'Background',
 		'Congressional Scenario',
 		'Evaluation',
-		'Policy Tradeoffs',
 		'Civic Habits',
 		'Senate Statement',
 		'Verification Choice',
+		'Policy Tradeoffs',
 		'Text Assessment',
 		'Study Complete'
 	];
@@ -62,7 +65,7 @@
 	// Step 0: Consent
 	let consented = $state(false);
 
-	// Step 1: Pre-treatment demographics & party ID
+	// Step 1: Pre-treatment demographics, party ID, and baseline Congress trust
 	let age = $state('');
 	let gender = $state('');
 	let education = $state('');
@@ -70,6 +73,7 @@
 	let pidStrength = $state('');
 	let pidLean = $state('');
 	let politicalInterest = $state('');
+	let congressTrustBase = $state('');
 
 	// Step 3: Experiment 1 outcomes
 	let exp1Scores = $state<Record<string, string>>({
@@ -81,27 +85,29 @@
 	});
 	let exp1ManipCheck = $state('');
 
-	// Step 4: Experiment 1 legitimacy pricing (procedural vs output)
-	let exp1TaxWtp = $state('');
-	let exp1SpeedAccuracyChoice = $state('');
-
-	// Step 5: Neutral buffer & attention check
+	// Step 4: Neutral AI-free buffer & attention check
 	let localNewsFreq = $state('');
-	let congressTrustBase = $state('');
 	let attentionCheck = $state('');
 
-	// Step 6: Experiment 2 (Pangram / Umpire Test)
+	// Step 5: Experiment 2 (Pangram / Umpire Test)
 	let exp2AiProb = $state(50);
 	let exp2AiProbTouched = $state(false);
-	let exp2DetectorTrust = $state('');
+	let exp2DetectorAccuracy = $state('');
+	let exp2DetectorNeutrality = $state('');
 	let exp2Legitimacy = $state('');
 	let exp2ViewChange = $state('');
 	let exp2DisclosureLaw = $state('');
 
-	// Step 7: Experiment 2 behavioral WTP choice
+	// Step 6: Experiment 2 off-screen manipulation checks + behavioral WTP choice
+	let exp2ManipParty = $state('');
+	let exp2ManipSource = $state('');
 	let exp2AuditTarget = $state('');
 	let exp2AuditWtpCents = $state(50);
 	let exp2AuditWtpTouched = $state(false);
+
+	// Step 7: Policy tradeoffs (placed after Exp 2 so AI framing never primes Exp 2)
+	let exp1TaxWtp = $state('');
+	let exp1SpeedAccuracyChoice = $state('');
 
 	// Step 8: Detection quiz + personal AI use
 	let quizGuesses = $state<Record<string, string>>({});
@@ -118,6 +124,23 @@
 	const exp1DomainInfo = $derived(EXP1_DOMAINS[assignment.exp1_domain]);
 	const exp1DrafterInfo = $derived(EXP1_DRAFTER_TEXT[assignment.exp1_drafter][assignment.exp1_domain]);
 	const exp2PartyInfo = $derived(resolveExp2Party(assignment, pidBase, pidLean));
+	const exp2SourceMeta = $derived(EXP2_SOURCE_META[assignment.exp2_source]);
+	const orderedExp1ManipOptions = $derived(
+		assignment.exp1_manip_order
+			.map((val) => EXP1_MANIP_OPTIONS.find((o) => o.value === val))
+			.filter((o): o is (typeof EXP1_MANIP_OPTIONS)[number] => Boolean(o))
+	);
+	const orderedAuditTargets = $derived(
+		assignment.exp2_audit_dem_first
+			? [
+					{ value: 'democratic_senator', label: 'A Democratic U.S. senator' },
+					{ value: 'republican_senator', label: 'A Republican U.S. senator' }
+				]
+			: [
+					{ value: 'republican_senator', label: 'A Republican U.S. senator' },
+					{ value: 'democratic_senator', label: 'A Democratic U.S. senator' }
+				]
+	);
 	const orderedQuizItems = $derived(
 		assignment.exp3_order
 			.map((id) => QUIZ_EXCERPTS.find((q) => q.id === id))
@@ -210,25 +233,35 @@
 				missing.push('pidLean');
 			}
 			if (!politicalInterest) missing.push('politicalInterest');
+			if (!congressTrustBase) missing.push('congressTrustBase');
 		} else if (step === 3) {
 			for (const item of EXP1_LIKERT_ITEMS) {
 				if (!exp1Scores[item.id]) missing.push(item.id);
 			}
 			if (!exp1ManipCheck) missing.push('exp1ManipCheck');
 		} else if (step === 4) {
-			if (!exp1TaxWtp) missing.push('exp1TaxWtp');
-			if (!exp1SpeedAccuracyChoice) missing.push('exp1SpeedAccuracyChoice');
-		} else if (step === 5) {
 			if (!localNewsFreq) missing.push('localNewsFreq');
-			if (!congressTrustBase) missing.push('congressTrustBase');
 			if (!attentionCheck) missing.push('attentionCheck');
-		} else if (step === 6) {
-			if (isPangramArm && !exp2DetectorTrust) missing.push('exp2DetectorTrust');
+		} else if (step === 5) {
+			if (!exp2AiProbTouched) missing.push('exp2AiProb');
+			if (isPangramArm && !exp2DetectorAccuracy) missing.push('exp2DetectorAccuracy');
+			if (isPangramArm && !exp2DetectorNeutrality) missing.push('exp2DetectorNeutrality');
 			if (!exp2Legitimacy) missing.push('exp2Legitimacy');
 			if (!exp2ViewChange) missing.push('exp2ViewChange');
 			if (!exp2DisclosureLaw) missing.push('exp2DisclosureLaw');
-		} else if (step === 7) {
+		} else if (step === 6) {
+			if (!exp2ManipParty) missing.push('exp2ManipParty');
+			if (!exp2ManipSource) missing.push('exp2ManipSource');
 			if (!exp2AuditTarget) missing.push('exp2AuditTarget');
+			if (
+				(exp2AuditTarget === 'democratic_senator' || exp2AuditTarget === 'republican_senator') &&
+				!exp2AuditWtpTouched
+			) {
+				missing.push('exp2AuditWtp');
+			}
+		} else if (step === 7) {
+			if (!exp1TaxWtp) missing.push('exp1TaxWtp');
+			if (!exp1SpeedAccuracyChoice) missing.push('exp1SpeedAccuracyChoice');
 		} else if (step === 8) {
 			for (const q of orderedQuizItems) {
 				if (!quizGuesses[q.id]) missing.push(`guess_${q.id}`);
@@ -284,10 +317,12 @@
 			assignment: {
 				exp1_domain: assignment.exp1_domain,
 				exp1_drafter: assignment.exp1_drafter,
+				exp1_manip_order: assignment.exp1_manip_order.join('|'),
 				exp2_party_target: assignment.exp2_party_target,
 				exp2_party_match: exp2PartyInfo.matchStatus,
 				exp2_senator_party: exp2PartyInfo.senatorParty,
 				exp2_source: assignment.exp2_source,
+				exp2_audit_dem_first: assignment.exp2_audit_dem_first,
 				exp3_order: assignment.exp3_order.join('|')
 			},
 			demographics: {
@@ -298,7 +333,8 @@
 				pid_strength: pidStrength,
 				pid_lean: pidLean,
 				pid7,
-				political_interest: politicalInterest ? Number(politicalInterest) : null
+				political_interest: politicalInterest ? Number(politicalInterest) : null,
+				congress_trust_base: congressTrustBase ? Number(congressTrustBase) : null
 			},
 			exp1: {
 				legitimacy: Number(exp1Scores.exp1_legitimacy) || null,
@@ -314,14 +350,18 @@
 			},
 			buffer: {
 				local_news_freq: localNewsFreq,
-				congress_trust_base: congressTrustBase ? Number(congressTrustBase) : null,
 				attention_check_raw: attentionCheck,
 				attention_check_pass: attentionCheck === 'somewhat_disagree'
 			},
 			exp2: {
+				manip_party: exp2ManipParty,
+				manip_party_pass: exp2ManipParty === exp2PartyInfo.senatorParty,
+				manip_source: exp2ManipSource,
+				manip_source_pass: exp2ManipSource === assignment.exp2_source,
 				ai_prob_estimate: exp2AiProb,
 				ai_prob_touched: exp2AiProbTouched,
-				detector_trust: exp2DetectorTrust ? Number(exp2DetectorTrust) : null,
+				detector_accuracy: exp2DetectorAccuracy ? Number(exp2DetectorAccuracy) : null,
+				detector_neutrality: exp2DetectorNeutrality ? Number(exp2DetectorNeutrality) : null,
 				legitimacy: exp2Legitimacy ? Number(exp2Legitimacy) : null,
 				view_change: exp2ViewChange ? Number(exp2ViewChange) : null,
 				disclosure_law_support: exp2DisclosureLaw ? Number(exp2DisclosureLaw) : null,
@@ -579,183 +619,230 @@
 						Please tell us a little about yourself before we begin.
 					</p>
 
-					<fieldset class="question-group" class:field-error={isInvalid('age')}>
-						<legend>What is your age?</legend>
-						<div class="radio-stack">
-							{#each AGE_OPTIONS as opt}
-								<label class="radio-row" for="age-{opt.value}">
-									<input
-										type="radio"
-										id="age-{opt.value}"
-										name="age"
-										value={opt.value}
-										bind:group={age}
-										onchange={() => clearFieldError('age')}
-										required
-									/>
-									<span>{opt.label}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					<div class="question-box" class:error-box={isInvalid('age')}>
+						<fieldset class="question-fieldset">
+							<legend>What is your age?</legend>
+							<div class="radio-stack">
+								{#each AGE_OPTIONS as opt}
+									<label class="radio-row" for="age-{opt.value}">
+										<input
+											type="radio"
+											id="age-{opt.value}"
+											name="age"
+											value={opt.value}
+											bind:group={age}
+											onchange={() => clearFieldError('age')}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
-					<fieldset class="question-group" class:field-error={isInvalid('gender')}>
-						<legend>How do you describe your gender?</legend>
-						<div class="radio-stack">
-							{#each GENDER_OPTIONS as opt}
-								<label class="radio-row" for="gender-{opt.value}">
-									<input
-										type="radio"
-										id="gender-{opt.value}"
-										name="gender"
-										value={opt.value}
-										bind:group={gender}
-										onchange={() => clearFieldError('gender')}
-										required
-									/>
-									<span>{opt.label}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					<div class="question-box" class:error-box={isInvalid('gender')}>
+						<fieldset class="question-fieldset">
+							<legend>How do you describe your gender?</legend>
+							<div class="radio-stack">
+								{#each GENDER_OPTIONS as opt}
+									<label class="radio-row" for="gender-{opt.value}">
+										<input
+											type="radio"
+											id="gender-{opt.value}"
+											name="gender"
+											value={opt.value}
+											bind:group={gender}
+											onchange={() => clearFieldError('gender')}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
-					<fieldset class="question-group" class:field-error={isInvalid('education')}>
-						<legend>What is the highest level of education you have completed?</legend>
-						<div class="radio-stack">
-							{#each EDUCATION_OPTIONS as opt}
-								<label class="radio-row" for="edu-{opt.value}">
-									<input
-										type="radio"
-										id="edu-{opt.value}"
-										name="education"
-										value={opt.value}
-										bind:group={education}
-										onchange={() => clearFieldError('education')}
-										required
-									/>
-									<span>{opt.label}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					<div class="question-box" class:error-box={isInvalid('education')}>
+						<fieldset class="question-fieldset">
+							<legend>What is the highest level of education you have completed?</legend>
+							<div class="radio-stack">
+								{#each EDUCATION_OPTIONS as opt}
+									<label class="radio-row" for="edu-{opt.value}">
+										<input
+											type="radio"
+											id="edu-{opt.value}"
+											name="education"
+											value={opt.value}
+											bind:group={education}
+											onchange={() => clearFieldError('education')}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
-					<fieldset class="question-group" class:field-error={isInvalid('pidBase')}>
-						<legend>Generally speaking, do you usually think of yourself as a Republican, a Democrat, an Independent, or what?</legend>
-						<div class="radio-stack">
-							{#each PID_BASE_OPTIONS as opt}
-								<label class="radio-row" for="pid-{opt.value}">
-									<input
-										type="radio"
-										id="pid-{opt.value}"
-										name="pidBase"
-										value={opt.value}
-										bind:group={pidBase}
-										onchange={() => {
-											pidStrength = '';
-											pidLean = '';
-											clearFieldError('pidBase');
-										}}
-										required
-									/>
-									<span>{opt.label}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					<div class="question-box" class:error-box={isInvalid('pidBase')}>
+						<fieldset class="question-fieldset">
+							<legend>Generally speaking, do you usually think of yourself as a Republican, a Democrat, an Independent, or what?</legend>
+							<div class="radio-stack">
+								{#each PID_BASE_OPTIONS as opt}
+									<label class="radio-row" for="pid-{opt.value}">
+										<input
+											type="radio"
+											id="pid-{opt.value}"
+											name="pidBase"
+											value={opt.value}
+											bind:group={pidBase}
+											onchange={() => {
+												pidStrength = '';
+												pidLean = '';
+												clearFieldError('pidBase');
+											}}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
 					{#if pidBase === 'Democrat' || pidBase === 'Republican'}
-						<fieldset class="question-group sub-group" class:field-error={isInvalid('pidStrength')}>
-							<legend>Would you call yourself a strong {pidBase} or a not very strong {pidBase}?</legend>
-							<div class="radio-stack">
-								<label class="radio-row" for="pid-strong">
-									<input
-										type="radio"
-										id="pid-strong"
-										name="pidStrength"
-										value="strong"
-										bind:group={pidStrength}
-										onchange={() => clearFieldError('pidStrength')}
-										required
-									/>
-									<span>Strong {pidBase}</span>
-								</label>
-								<label class="radio-row" for="pid-weak">
-									<input
-										type="radio"
-										id="pid-weak"
-										name="pidStrength"
-										value="not_very_strong"
-										bind:group={pidStrength}
-										onchange={() => clearFieldError('pidStrength')}
-										required
-									/>
-									<span>Not very strong {pidBase}</span>
-								</label>
-							</div>
-						</fieldset>
+						<div class="question-box sub-box" class:error-box={isInvalid('pidStrength')}>
+							<fieldset class="question-fieldset">
+								<legend>Would you call yourself a strong {pidBase} or a not very strong {pidBase}?</legend>
+								<div class="radio-stack">
+									<label class="radio-row" for="pid-strong">
+										<input
+											type="radio"
+											id="pid-strong"
+											name="pidStrength"
+											value="strong"
+											bind:group={pidStrength}
+											onchange={() => clearFieldError('pidStrength')}
+											required
+										/>
+										<span>Strong {pidBase}</span>
+									</label>
+									<label class="radio-row" for="pid-weak">
+										<input
+											type="radio"
+											id="pid-weak"
+											name="pidStrength"
+											value="not_very_strong"
+											bind:group={pidStrength}
+											onchange={() => clearFieldError('pidStrength')}
+											required
+										/>
+										<span>Not very strong {pidBase}</span>
+									</label>
+								</div>
+							</fieldset>
+						</div>
 					{:else if pidBase === 'Independent' || pidBase === 'Other'}
-						<fieldset class="question-group sub-group" class:field-error={isInvalid('pidLean')}>
-							<legend>Do you think of yourself as closer to the Democratic Party or the Republican Party?</legend>
-							<div class="radio-stack">
-								<label class="radio-row" for="lean-dem">
-									<input
-										type="radio"
-										id="lean-dem"
-										name="pidLean"
-										value="Democratic"
-										bind:group={pidLean}
-										onchange={() => clearFieldError('pidLean')}
-										required
-									/>
-									<span>Closer to the Democratic Party</span>
-								</label>
-								<label class="radio-row" for="lean-rep">
-									<input
-										type="radio"
-										id="lean-rep"
-										name="pidLean"
-										value="Republican"
-										bind:group={pidLean}
-										onchange={() => clearFieldError('pidLean')}
-										required
-									/>
-									<span>Closer to the Republican Party</span>
-								</label>
-								<label class="radio-row" for="lean-neither">
-									<input
-										type="radio"
-										id="lean-neither"
-										name="pidLean"
-										value="Neither"
-										bind:group={pidLean}
-										onchange={() => clearFieldError('pidLean')}
-										required
-									/>
-									<span>Neither</span>
-								</label>
-							</div>
-						</fieldset>
+						<div class="question-box sub-box" class:error-box={isInvalid('pidLean')}>
+							<fieldset class="question-fieldset">
+								<legend>Do you think of yourself as closer to the Democratic Party or the Republican Party?</legend>
+								<div class="radio-stack">
+									<label class="radio-row" for="lean-dem">
+										<input
+											type="radio"
+											id="lean-dem"
+											name="pidLean"
+											value="Democratic"
+											bind:group={pidLean}
+											onchange={() => clearFieldError('pidLean')}
+											required
+										/>
+										<span>Closer to the Democratic Party</span>
+									</label>
+									<label class="radio-row" for="lean-rep">
+										<input
+											type="radio"
+											id="lean-rep"
+											name="pidLean"
+											value="Republican"
+											bind:group={pidLean}
+											onchange={() => clearFieldError('pidLean')}
+											required
+										/>
+										<span>Closer to the Republican Party</span>
+									</label>
+									<label class="radio-row" for="lean-neither">
+										<input
+											type="radio"
+											id="lean-neither"
+											name="pidLean"
+											value="Neither"
+											bind:group={pidLean}
+											onchange={() => clearFieldError('pidLean')}
+											required
+										/>
+										<span>Neither</span>
+									</label>
+								</div>
+							</fieldset>
+						</div>
 					{/if}
 
-					<fieldset class="question-group" class:field-error={isInvalid('politicalInterest')}>
-						<legend>Some people seem to follow what is going on in government and public affairs most of the time, whether there is an election going on or not. Others are not that interested. Would you say you follow what is going on in government and public affairs...</legend>
-						<div class="radio-stack">
-							{#each INTEREST_OPTIONS as opt}
-								<label class="radio-row" for="int-{opt.value}">
-									<input
-										type="radio"
-										id="int-{opt.value}"
-										name="politicalInterest"
-										value={opt.value}
-										bind:group={politicalInterest}
-										onchange={() => clearFieldError('politicalInterest')}
-										required
-									/>
-									<span>{opt.label}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					<div class="question-box" class:error-box={isInvalid('politicalInterest')}>
+						<fieldset class="question-fieldset">
+							<legend>Some people seem to follow what is going on in government and public affairs most of the time, whether there is an election going on or not. Others are not that interested. Would you say you follow what is going on in government and public affairs...</legend>
+							<div class="radio-stack">
+								{#each INTEREST_OPTIONS as opt}
+									<label class="radio-row" for="int-{opt.value}">
+										<input
+											type="radio"
+											id="int-{opt.value}"
+											name="politicalInterest"
+											value={opt.value}
+											bind:group={politicalInterest}
+											onchange={() => clearFieldError('politicalInterest')}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
+
+					<div class="question-box" class:error-box={isInvalid('congressTrustBase')}>
+						<fieldset class="question-fieldset">
+							<legend>In general, how much trust and confidence do you have in the U.S. Congress?</legend>
+							<div class="scale-endpoints" aria-hidden="true">
+								<span>1 = No trust at all</span>
+								<span class="endpoint-high">7 = A great deal of trust</span>
+							</div>
+							<div class="likert-grid">
+								{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
+									<label class="likert-cell" for="ctrust-{num}">
+										<input
+											type="radio"
+											id="ctrust-{num}"
+											name="congressTrustBase"
+											value={num}
+											bind:group={congressTrustBase}
+											onchange={() => clearFieldError('congressTrustBase')}
+											required
+										/>
+										<span>
+											{num}
+											{#if num === '1'}
+												<span class="visually-hidden">(No trust at all)</span>
+											{:else if num === '7'}
+												<span class="visually-hidden">(A great deal of trust)</span>
+											{/if}
+										</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
 					<div class="actions">
 						<button type="submit" class="btn-primary" enterkeyhint="next">Continue</button>
@@ -763,11 +850,30 @@
 				</form>
 			{:else if step === 2}
 				<form onsubmit={handleSubmit} novalidate>
-					<h1 tabindex="-1" bind:this={headingEl}>{exp1DomainInfo.headline}</h1>
+					<h1 tabindex="-1" bind:this={headingEl}>{exp1DrafterInfo.headline}</h1>
 					<p class="intro">
-						Please read the short situation below carefully. On the next page, we will ask what you
-						think about it.
+						Please read the summary and short excerpt below carefully. On the next page, we will ask
+						what you think about how this {exp1DomainInfo.noun} was produced.
 					</p>
+
+					<dl class="fact-grid" aria-label="Key facts about this document">
+						<div class="fact-row">
+							<dt>Official</dt>
+							<dd>Representative Daniel Miller</dd>
+						</div>
+						<div class="fact-row">
+							<dt>Document</dt>
+							<dd>{exp1DomainInfo.nounCap} ({exp1DomainInfo.excerptHeader})</dd>
+						</div>
+						<div class="fact-row fact-row-highlight">
+							<dt>Drafted by</dt>
+							<dd><strong>{exp1DrafterInfo.whoValue}</strong></dd>
+						</div>
+						<div class="fact-row fact-row-highlight">
+							<dt>Reviewed by Rep. Miller</dt>
+							<dd><strong>{exp1DrafterInfo.reviewValue}</strong></dd>
+						</div>
+					</dl>
 
 					<p class="vignette-setup">{exp1DomainInfo.setup}</p>
 
@@ -778,10 +884,7 @@
 						{/each}
 					</article>
 
-					<div class="process-note">
-						<p class="process-label">How this {exp1DomainInfo.noun} was produced</p>
-						<p class="process-text">{exp1DrafterInfo.disclosure}</p>
-					</div>
+					<p class="process-confirmation">{exp1DrafterInfo.disclosure}</p>
 
 					<div class="actions">
 						<button type="submit" class="btn-primary" enterkeyhint="next">
@@ -793,68 +896,68 @@
 				<form onsubmit={handleSubmit} novalidate>
 					<h1 tabindex="-1" bind:this={headingEl}>Your view of this {exp1DomainInfo.noun}</h1>
 					<p class="intro">
-						Thinking about how Representative Daniel Miller’s {exp1DomainInfo.noun} was produced,
-						please answer the questions below.
+						Thinking about the scenario you just read involving Representative Daniel Miller’s
+						{exp1DomainInfo.noun}, please answer the questions below.
 					</p>
 
-					<div class="reminder-box">
-						<p>
-							<strong>Reminder:</strong> {exp1DrafterInfo.disclosure}
-						</p>
-					</div>
-
 					{#each EXP1_LIKERT_ITEMS as item}
-						<fieldset class="question-group" class:field-error={isInvalid(item.id)}>
-							<legend>{item.text(exp1DomainInfo.noun, exp1DomainInfo.accountabilityTarget)}</legend>
-							<div class="scale-endpoints" aria-hidden="true">
-								<span>1 = {item.low}</span>
-								<span>7 = {item.high}</span>
-							</div>
-							<div class="likert-grid">
-								{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
-									<label class="likert-cell" for="{item.id}-{num}">
+						<div class="question-box" class:error-box={isInvalid(item.id)}>
+							<fieldset class="question-fieldset">
+								<legend>{item.text(exp1DomainInfo.noun, exp1DomainInfo.accountabilityTarget)}</legend>
+								<div class="scale-endpoints" aria-hidden="true">
+									<span>1 = {item.low}</span>
+									<span class="endpoint-high">7 = {item.high}</span>
+								</div>
+								<div class="likert-grid">
+									{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
+										<label class="likert-cell" for="{item.id}-{num}">
+											<input
+												type="radio"
+												id="{item.id}-{num}"
+												name={item.id}
+												value={num}
+												bind:group={exp1Scores[item.id]}
+												onchange={() => clearFieldError(item.id)}
+												required
+											/>
+											<span>
+												{num}
+												{#if num === '1'}
+													<span class="visually-hidden">({item.low})</span>
+												{:else if num === '7'}
+													<span class="visually-hidden">({item.high})</span>
+												{/if}
+											</span>
+										</label>
+									{/each}
+								</div>
+							</fieldset>
+						</div>
+					{/each}
+
+					<hr class="section-divider" />
+
+					<div class="question-box" class:error-box={isInvalid('exp1ManipCheck')}>
+						<fieldset class="question-fieldset">
+							<legend>Just to make sure we explained the scenario clearly, who drafted the text of this {exp1DomainInfo.noun}?</legend>
+							<div class="radio-stack">
+								{#each orderedExp1ManipOptions as opt}
+									<label class="radio-row" for="manip-{opt.value}">
 										<input
 											type="radio"
-											id="{item.id}-{num}"
-											name={item.id}
-											value={num}
-											bind:group={exp1Scores[item.id]}
-											onchange={() => clearFieldError(item.id)}
+											id="manip-{opt.value}"
+											name="exp1ManipCheck"
+											value={opt.value}
+											bind:group={exp1ManipCheck}
+											onchange={() => clearFieldError('exp1ManipCheck')}
 											required
 										/>
-										<span>
-											{num}
-											{#if num === '1'}
-												<span class="visually-hidden">({item.low})</span>
-											{:else if num === '7'}
-												<span class="visually-hidden">({item.high})</span>
-											{/if}
-										</span>
+										<span>{opt.label}</span>
 									</label>
 								{/each}
 							</div>
 						</fieldset>
-					{/each}
-
-					<fieldset class="question-group" class:field-error={isInvalid('exp1ManipCheck')}>
-						<legend>Just to make sure we explained the scenario clearly, who drafted the text of this {exp1DomainInfo.noun}?</legend>
-						<div class="radio-stack">
-							{#each EXP1_MANIP_OPTIONS as opt}
-								<label class="radio-row" for="manip-{opt.value}">
-									<input
-										type="radio"
-										id="manip-{opt.value}"
-										name="exp1ManipCheck"
-										value={opt.value}
-										bind:group={exp1ManipCheck}
-										onchange={() => clearFieldError('exp1ManipCheck')}
-										required
-									/>
-									<span>{opt.label}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					</div>
 
 					<div class="actions">
 						<button type="submit" class="btn-primary" enterkeyhint="next">Continue</button>
@@ -862,75 +965,65 @@
 				</form>
 			{:else if step === 4}
 				<form onsubmit={handleSubmit} novalidate>
-					<h1 tabindex="-1" bind:this={headingEl}>Tradeoffs in how Congress writes policy</h1>
+					<h1 tabindex="-1" bind:this={headingEl}>Quick check-in on news habits</h1>
 					<p class="intro">
-						Using new writing technology in government could lower costs and speed up work, while
-						keeping all drafting human-written requires more staff time and taxpayer funding.
+						Before moving to the next example, please answer two brief questions.
 					</p>
 
-					<fieldset class="question-group" class:field-error={isInvalid('exp1TaxWtp')}>
-						<legend>
-							Suppose Congress is deciding whether to require human officials and staff to draft all
-							bills and constituent replies without AI, or allow AI writing tools to lower staffing
-							costs. What is the most you would be willing to pay in additional federal taxes per
-							year to keep official drafting human-written?
-						</legend>
-						<div class="radio-stack">
-							{#each EXP1_TAX_WTP_OPTIONS as opt}
-								<label class="radio-row" for="tax-{opt.value}">
-									<input
-										type="radio"
-										id="tax-{opt.value}"
-										name="exp1TaxWtp"
-										value={opt.value}
-										bind:group={exp1TaxWtp}
-										onchange={() => clearFieldError('exp1TaxWtp')}
-										required
-									/>
-									<span>{opt.label}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					<div class="question-box" class:error-box={isInvalid('localNewsFreq')}>
+						<fieldset class="question-fieldset">
+							<legend>How often do you read or watch local news about your city or state?</legend>
+							<div class="radio-stack">
+								{#each [
+									{ value: 'daily', label: 'Every day' },
+									{ value: 'weekly', label: 'A few times a week' },
+									{ value: 'monthly', label: 'A few times a month' },
+									{ value: 'rarely', label: 'Rarely or never' }
+								] as opt}
+									<label class="radio-row" for="news-{opt.value}">
+										<input
+											type="radio"
+											id="news-{opt.value}"
+											name="localNewsFreq"
+											value={opt.value}
+											bind:group={localNewsFreq}
+											onchange={() => clearFieldError('localNewsFreq')}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
-					<fieldset class="question-group" class:field-error={isInvalid('exp1SpeedAccuracyChoice')}>
-						<legend>
-							Suppose a bipartisan bill on disaster relief needs to be drafted quickly. Which option
-							would you prefer Congress use?
-						</legend>
-						<div class="radio-stack">
-							<label class="radio-row" for="tradeoff-ai">
-								<input
-									type="radio"
-									id="tradeoff-ai"
-									name="exp1SpeedAccuracyChoice"
-									value="ai_faster_higher_accuracy"
-									bind:group={exp1SpeedAccuracyChoice}
-									onchange={() => clearFieldError('exp1SpeedAccuracyChoice')}
-									required
-								/>
-								<span>
-									<strong>AI-drafted bill:</strong> Drafted by an AI tool and reviewed by an
-									independent audit. Finished in 1 week with 95% technical accuracy.
-								</span>
-							</label>
-							<label class="radio-row" for="tradeoff-human">
-								<input
-									type="radio"
-									id="tradeoff-human"
-									name="exp1SpeedAccuracyChoice"
-									value="human_slower_lower_accuracy"
-									bind:group={exp1SpeedAccuracyChoice}
-									onchange={() => clearFieldError('exp1SpeedAccuracyChoice')}
-									required
-								/>
-								<span>
-									<strong>Human-drafted bill:</strong> Written entirely by legislators and
-									congressional staff without AI. Finished in 6 weeks with 85% technical accuracy.
-								</span>
-							</label>
-						</div>
-					</fieldset>
+					<div class="question-box" class:error-box={isInvalid('attentionCheck')}>
+						<fieldset class="question-fieldset">
+							<legend>To help us check that people are reading carefully, please select "Somewhat disagree" for this question.</legend>
+							<div class="radio-stack">
+								{#each [
+									{ value: 'strongly_agree', label: 'Strongly agree' },
+									{ value: 'somewhat_agree', label: 'Somewhat agree' },
+									{ value: 'neither', label: 'Neither agree nor disagree' },
+									{ value: 'somewhat_disagree', label: 'Somewhat disagree' },
+									{ value: 'strongly_disagree', label: 'Strongly disagree' }
+								] as opt}
+									<label class="radio-row" for="attn-{opt.value}">
+										<input
+											type="radio"
+											id="attn-{opt.value}"
+											name="attentionCheck"
+											value={opt.value}
+											bind:group={attentionCheck}
+											onchange={() => clearFieldError('attentionCheck')}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
 					<div class="actions">
 						<button type="submit" class="btn-primary" enterkeyhint="next">Continue</button>
@@ -938,99 +1031,25 @@
 				</form>
 			{:else if step === 5}
 				<form onsubmit={handleSubmit} novalidate>
-					<h1 tabindex="-1" bind:this={headingEl}>General views on news and Congress</h1>
-					<p class="intro">
-						Before moving to the second part of the study, please answer three quick questions about
-						your everyday habits and general views.
-					</p>
-
-					<fieldset class="question-group" class:field-error={isInvalid('localNewsFreq')}>
-						<legend>How often do you read or watch local news about your city or state?</legend>
-						<div class="radio-stack">
-							{#each [
-								{ value: 'daily', label: 'Every day' },
-								{ value: 'weekly', label: 'A few times a week' },
-								{ value: 'monthly', label: 'A few times a month' },
-								{ value: 'rarely', label: 'Rarely or never' }
-							] as opt}
-								<label class="radio-row" for="news-{opt.value}">
-									<input
-										type="radio"
-										id="news-{opt.value}"
-										name="localNewsFreq"
-										value={opt.value}
-										bind:group={localNewsFreq}
-										onchange={() => clearFieldError('localNewsFreq')}
-										required
-									/>
-									<span>{opt.label}</span>
-								</label>
-							{/each}
+					<header class="news-brief-header">
+						<h1 tabindex="-1" bind:this={headingEl}>
+							{exp2SourceMeta.headline(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
+						</h1>
+						<div class="news-meta-bar">
+							<span
+								class="party-pill"
+								class:party-dem={exp2PartyInfo.senatorParty === 'Democratic'}
+								class:party-rep={exp2PartyInfo.senatorParty === 'Republican'}
+							>
+								{exp2PartyInfo.senatorParty} Senator
+							</span>
+							<span class="meta-item">{EXP2_STATEMENT.senatorName}</span>
+							<span class="meta-fact">{exp2SourceMeta.factLabel}</span>
 						</div>
-					</fieldset>
-
-					<fieldset class="question-group" class:field-error={isInvalid('congressTrustBase')}>
-						<legend>In general, how much trust and confidence do you have in the U.S. Congress?</legend>
-						<div class="scale-endpoints" aria-hidden="true">
-							<span>1 = No trust at all</span>
-							<span>7 = A great deal of trust</span>
-						</div>
-						<div class="likert-grid">
-							{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
-								<label class="likert-cell" for="ctrust-{num}">
-									<input
-										type="radio"
-										id="ctrust-{num}"
-										name="congressTrustBase"
-										value={num}
-										bind:group={congressTrustBase}
-										onchange={() => clearFieldError('congressTrustBase')}
-										required
-									/>
-									<span>{num}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
-
-					<fieldset class="question-group" class:field-error={isInvalid('attentionCheck')}>
-						<legend>To help us check that people are reading carefully, please select "Somewhat disagree" for this question.</legend>
-						<div class="radio-stack">
-							{#each [
-								{ value: 'strongly_agree', label: 'Strongly agree' },
-								{ value: 'somewhat_agree', label: 'Somewhat agree' },
-								{ value: 'neither', label: 'Neither agree nor disagree' },
-								{ value: 'somewhat_disagree', label: 'Somewhat disagree' },
-								{ value: 'strongly_disagree', label: 'Strongly disagree' }
-							] as opt}
-								<label class="radio-row" for="attn-{opt.value}">
-									<input
-										type="radio"
-										id="attn-{opt.value}"
-										name="attentionCheck"
-										value={opt.value}
-										bind:group={attentionCheck}
-										onchange={() => clearFieldError('attentionCheck')}
-										required
-									/>
-									<span>{opt.label}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
-
-					<div class="actions">
-						<button type="submit" class="btn-primary" enterkeyhint="next">Continue</button>
-					</div>
-				</form>
-			{:else if step === 6}
-				<form onsubmit={handleSubmit} novalidate>
-					<h1 tabindex="-1" bind:this={headingEl}>A Senate statement on healthcare costs</h1>
-					<p class="intro">
-						Now consider a different official and a different issue. Last week,
-						<strong>{exp2PartyInfo.senatorParty} {EXP2_STATEMENT.senatorName}</strong> released the
-						statement below explaining her vote on {EXP2_STATEMENT.topic}.
-					</p>
+						<p class="news-subhead">
+							{exp2SourceMeta.subhead(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
+						</p>
+					</header>
 
 					<article class="document-card" aria-label="Official Senate press statement">
 						<p class="document-header">
@@ -1040,10 +1059,12 @@
 							<p>{para}</p>
 						{/each}
 						{#if assignment.exp2_source === 'self_disclosure'}
-							<p class="doc-footnote">
-								Disclosure: Senator Alvarez’s office used an AI writing assistant to help draft this
-								statement.
-							</p>
+							<div class="doc-disclosure-box">
+								<p>
+									<strong>Official disclosure:</strong> Senator Alvarez’s office used an AI writing
+									tool to draft almost all of this statement.
+								</p>
+							</div>
 						{/if}
 					</article>
 
@@ -1064,7 +1085,11 @@
 								<div>
 									<p class="pangram-title">Pangram text analysis report</p>
 									<p class="pangram-sub">
-										Independent software estimate of AI writing probability
+										{#if assignment.exp2_source === 'pangram_partisan_attack'}
+											Software estimate circulated by {exp2PartyInfo.opposingParty} Party leaders
+										{:else}
+											Software estimate of AI writing probability
+										{/if}
 									</p>
 								</div>
 								<span class="pangram-score">96% likely AI</span>
@@ -1073,9 +1098,8 @@
 								<div class="pangram-fill" style="inline-size: 96%;"></div>
 							</div>
 							<p class="pangram-caption">
-								Pangram analyzes writing patterns to estimate whether a document was written by a
-								human or generated by an AI model. Journalists and researchers have used it to audit
-								public statements.
+								Pangram is a software tool that scans writing patterns to estimate whether a text
+								was written by a human or generated by an AI model.
 							</p>
 						</section>
 					{/if}
@@ -1090,53 +1114,131 @@
 						</div>
 					{/if}
 
-					<div class="slider-group">
+					<div class="question-box slider-group" class:error-box={isInvalid('exp2AiProb')}>
 						<label class="slider-label" for="exp2-ai-prob">
 							How likely do you think it is that an AI tool was actually used to write Senator
 							Alvarez’s statement?
 						</label>
-						<div class="slider-readout" aria-live="polite">
-							<span>{exp2AiProb}% likely AI was used</span>
+						<div
+							class="slider-readout"
+							class:slider-prompt={!exp2AiProbTouched}
+							id="exp2-ai-prob-status"
+							aria-live="polite"
+						>
+							{#if exp2AiProbTouched}
+								<span>{exp2AiProb}% likely AI was used</span>
+							{:else}
+								<span>Move or click the slider to select your estimate</span>
+							{/if}
 						</div>
 						<input
 							type="range"
 							id="exp2-ai-prob"
 							name="exp2AiProb"
+							class:slider-untouched={!exp2AiProbTouched}
 							min="0"
 							max="100"
 							step="1"
 							value={exp2AiProb}
-							aria-valuetext="{exp2AiProb} percent likely"
+							aria-describedby="exp2-ai-prob-status"
+							aria-invalid={isInvalid('exp2AiProb') ? 'true' : undefined}
+							aria-valuetext={exp2AiProbTouched
+								? `${exp2AiProb} percent likely`
+								: 'No estimate selected yet'}
 							style="--attr-min: 0; --attr-max: 100; --control-value: {exp2AiProb};"
+							onpointerdown={() => {
+								exp2AiProbTouched = true;
+								clearFieldError('exp2AiProb');
+							}}
 							oninput={(e) => {
 								exp2AiProb = Number((e.currentTarget as HTMLInputElement).value);
 								exp2AiProbTouched = true;
+								clearFieldError('exp2AiProb');
+							}}
+							onchange={(e) => {
+								exp2AiProb = Number((e.currentTarget as HTMLInputElement).value);
+								exp2AiProbTouched = true;
+								clearFieldError('exp2AiProb');
 							}}
 						/>
-						<div class="scale-endpoints" aria-hidden="true">
+						<div class="scale-endpoints scale-endpoints-3" aria-hidden="true">
 							<span>0% (Definitely human)</span>
-							<span>50% (Unsure)</span>
-							<span>100% (Definitely AI)</span>
+							<span class="endpoint-mid">50% (Unsure)</span>
+							<span class="endpoint-high">100% (Definitely AI)</span>
 						</div>
 					</div>
 
 					{#if isPangramArm}
-						<fieldset class="question-group" class:field-error={isInvalid('exp2DetectorTrust')}>
-							<legend>How trustworthy and unbiased do you think the Pangram AI detector is?</legend>
+						<div class="question-box" class:error-box={isInvalid('exp2DetectorAccuracy')}>
+							<fieldset class="question-fieldset">
+								<legend>How accurate do you think the Pangram AI detector is?</legend>
+								<div class="scale-endpoints" aria-hidden="true">
+									<span>1 = Not at all accurate</span>
+									<span class="endpoint-high">7 = Completely accurate</span>
+								</div>
+								<div class="likert-grid">
+									{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
+										<label class="likert-cell" for="dacc-{num}">
+											<input
+												type="radio"
+												id="dacc-{num}"
+												name="exp2DetectorAccuracy"
+												value={num}
+												bind:group={exp2DetectorAccuracy}
+												onchange={() => clearFieldError('exp2DetectorAccuracy')}
+												required
+											/>
+											<span>{num}</span>
+										</label>
+									{/each}
+								</div>
+							</fieldset>
+						</div>
+
+						<div class="question-box" class:error-box={isInvalid('exp2DetectorNeutrality')}>
+							<fieldset class="question-fieldset">
+								<legend>How politically unbiased do you think the Pangram AI detector is?</legend>
+								<div class="scale-endpoints" aria-hidden="true">
+									<span>1 = Very biased</span>
+									<span class="endpoint-high">7 = Completely unbiased</span>
+								</div>
+								<div class="likert-grid">
+									{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
+										<label class="likert-cell" for="dneut-{num}">
+											<input
+												type="radio"
+												id="dneut-{num}"
+												name="exp2DetectorNeutrality"
+												value={num}
+												bind:group={exp2DetectorNeutrality}
+												onchange={() => clearFieldError('exp2DetectorNeutrality')}
+												required
+											/>
+											<span>{num}</span>
+										</label>
+									{/each}
+								</div>
+							</fieldset>
+						</div>
+					{/if}
+
+					<div class="question-box" class:error-box={isInvalid('exp2Legitimacy')}>
+						<fieldset class="question-fieldset">
+							<legend>How legitimate is Senator Alvarez’s statement as an official explanation of her vote?</legend>
 							<div class="scale-endpoints" aria-hidden="true">
-								<span>1 = Not at all trustworthy</span>
-								<span>7 = Completely trustworthy</span>
+								<span>1 = Not at all legitimate</span>
+								<span class="endpoint-high">7 = Completely legitimate</span>
 							</div>
 							<div class="likert-grid">
 								{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
-									<label class="likert-cell" for="dtrust-{num}">
+									<label class="likert-cell" for="exp2leg-{num}">
 										<input
 											type="radio"
-											id="dtrust-{num}"
-											name="exp2DetectorTrust"
+											id="exp2leg-{num}"
+											name="exp2Legitimacy"
 											value={num}
-											bind:group={exp2DetectorTrust}
-											onchange={() => clearFieldError('exp2DetectorTrust')}
+											bind:group={exp2Legitimacy}
+											onchange={() => clearFieldError('exp2Legitimacy')}
 											required
 										/>
 										<span>{num}</span>
@@ -1144,141 +1246,178 @@
 								{/each}
 							</div>
 						</fieldset>
-					{/if}
+					</div>
 
-					<fieldset class="question-group" class:field-error={isInvalid('exp2Legitimacy')}>
-						<legend>How legitimate is Senator Alvarez’s statement as an official explanation of her vote?</legend>
-						<div class="scale-endpoints" aria-hidden="true">
-							<span>1 = Not at all legitimate</span>
-							<span>7 = Completely legitimate</span>
-						</div>
-						<div class="likert-grid">
-							{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
-								<label class="likert-cell" for="exp2leg-{num}">
-									<input
-										type="radio"
-										id="exp2leg-{num}"
-										name="exp2Legitimacy"
-										value={num}
-										bind:group={exp2Legitimacy}
-										onchange={() => clearFieldError('exp2Legitimacy')}
-										required
-									/>
-									<span>{num}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					<div class="question-box" class:error-box={isInvalid('exp2ViewChange')}>
+						<fieldset class="question-fieldset">
+							<legend>How does what you just read change your overall view of Senator Alvarez?</legend>
+							<div class="scale-endpoints scale-endpoints-3" aria-hidden="true">
+								<span>1 = Much more negative</span>
+								<span class="endpoint-mid">4 = No change</span>
+								<span class="endpoint-high">7 = Much more positive</span>
+							</div>
+							<div class="likert-grid">
+								{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
+									<label class="likert-cell" for="exp2view-{num}">
+										<input
+											type="radio"
+											id="exp2view-{num}"
+											name="exp2ViewChange"
+											value={num}
+											bind:group={exp2ViewChange}
+											onchange={() => clearFieldError('exp2ViewChange')}
+											required
+										/>
+										<span>
+											{num}
+											{#if num === '1'}
+												<span class="visually-hidden">(Much more negative)</span>
+											{:else if num === '4'}
+												<span class="visually-hidden">(No change)</span>
+											{:else if num === '7'}
+												<span class="visually-hidden">(Much more positive)</span>
+											{/if}
+										</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
-					<fieldset class="question-group" class:field-error={isInvalid('exp2ViewChange')}>
-						<legend>How does what you just read change your overall view of Senator Alvarez?</legend>
-						<div class="scale-endpoints" aria-hidden="true">
-							<span>1 = Much more negative</span>
-							<span>7 = Much more positive</span>
-						</div>
-						<div class="likert-grid">
-							{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
-								<label class="likert-cell" for="exp2view-{num}">
-									<input
-										type="radio"
-										id="exp2view-{num}"
-										name="exp2ViewChange"
-										value={num}
-										bind:group={exp2ViewChange}
-										onchange={() => clearFieldError('exp2ViewChange')}
-										required
-									/>
-									<span>{num}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
-
-					<fieldset class="question-group" class:field-error={isInvalid('exp2DisclosureLaw')}>
-						<legend>Should members of Congress be required by law to disclose when AI helps write official statements or bills?</legend>
-						<div class="scale-endpoints" aria-hidden="true">
-							<span>1 = Strongly oppose</span>
-							<span>7 = Strongly support</span>
-						</div>
-						<div class="likert-grid">
-							{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
-								<label class="likert-cell" for="exp2law-{num}">
-									<input
-										type="radio"
-										id="exp2law-{num}"
-										name="exp2DisclosureLaw"
-										value={num}
-										bind:group={exp2DisclosureLaw}
-										onchange={() => clearFieldError('exp2DisclosureLaw')}
-										required
-									/>
-									<span>{num}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					<div class="question-box" class:error-box={isInvalid('exp2DisclosureLaw')}>
+						<fieldset class="question-fieldset">
+							<legend>Should members of Congress be required by law to disclose when AI helps write official public statements?</legend>
+							<div class="scale-endpoints" aria-hidden="true">
+								<span>1 = Strongly oppose</span>
+								<span class="endpoint-high">7 = Strongly support</span>
+							</div>
+							<div class="likert-grid">
+								{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
+									<label class="likert-cell" for="exp2law-{num}">
+										<input
+											type="radio"
+											id="exp2law-{num}"
+											name="exp2DisclosureLaw"
+											value={num}
+											bind:group={exp2DisclosureLaw}
+											onchange={() => clearFieldError('exp2DisclosureLaw')}
+											required
+										/>
+										<span>{num}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
 					<div class="actions">
 						<button type="submit" class="btn-primary" enterkeyhint="next">Continue</button>
 					</div>
 				</form>
-			{:else if step === 7}
+			{:else if step === 6}
 				<form onsubmit={handleSubmit} novalidate>
-					<h1 tabindex="-1" bind:this={headingEl}>Bonus choice: auditing a real U.S. senator</h1>
+					<h1 tabindex="-1" bind:this={headingEl}>Follow-up questions and bonus choice</h1>
+					<p class="intro manip-intro">
+						First, two quick recall questions about the Senate report on the previous page.
+					</p>
+
+					<div class="question-box" class:error-box={isInvalid('exp2ManipParty')}>
+						<fieldset class="question-fieldset">
+							<legend>What political party does Senator Patricia Alvarez belong to?</legend>
+							<div class="radio-stack">
+								{#each EXP2_MANIP_PARTY_OPTIONS as opt}
+									<label class="radio-row" for="exp2mparty-{opt.value}">
+										<input
+											type="radio"
+											id="exp2mparty-{opt.value}"
+											name="exp2ManipParty"
+											value={opt.value}
+											bind:group={exp2ManipParty}
+											onchange={() => clearFieldError('exp2ManipParty')}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
+
+					<div class="question-box" class:error-box={isInvalid('exp2ManipSource')}>
+						<fieldset class="question-fieldset">
+							<legend>In the report you just read about Senator Alvarez’s statement, what was reported about AI?</legend>
+							<div class="radio-stack">
+								{#each EXP2_MANIP_SOURCE_OPTIONS as opt}
+									<label class="radio-row" for="exp2msrc-{opt.value}">
+										<input
+											type="radio"
+											id="exp2msrc-{opt.value}"
+											name="exp2ManipSource"
+											value={opt.value}
+											bind:group={exp2ManipSource}
+											onchange={() => clearFieldError('exp2ManipSource')}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
+
+					<hr class="section-divider" />
+
+					<h2 class="section-heading">Bonus choice: auditing a real U.S. senator</h2>
 					<p class="intro">
 						As part of this study, 1 in 20 participants will be randomly selected to receive a
 						<strong>$2.00 bonus</strong>.
 					</p>
 					<p class="intro">
-						If you are selected, you can choose to spend part of your $2.00 bonus to receive a live
-						<strong>Pangram AI audit report</strong> scanning the recent official press releases and
-						floor statements of one real U.S. senator, or you can keep the full $2.00.
+						If you are selected, you can spend part of your $2.00 bonus to receive a live
+						<strong>Pangram AI audit report</strong> scanning recent press releases from a randomly
+						chosen real U.S. senator of your preferred party (sent anonymously via your survey
+						platform ID), or keep the full $2.00.
 					</p>
 
-					<fieldset class="question-group" class:field-error={isInvalid('exp2AuditTarget')}>
-						<legend>If you could receive an AI audit report on one real U.S. senator, which would you pick?</legend>
-						<div class="radio-stack">
-							<label class="radio-row" for="audit-dem">
-								<input
-									type="radio"
-									id="audit-dem"
-									name="exp2AuditTarget"
-									value="democratic_senator"
-									bind:group={exp2AuditTarget}
-									onchange={() => clearFieldError('exp2AuditTarget')}
-									required
-								/>
-								<span>A Democratic U.S. senator</span>
-							</label>
-							<label class="radio-row" for="audit-rep">
-								<input
-									type="radio"
-									id="audit-rep"
-									name="exp2AuditTarget"
-									value="republican_senator"
-									bind:group={exp2AuditTarget}
-									onchange={() => clearFieldError('exp2AuditTarget')}
-									required
-								/>
-								<span>A Republican U.S. senator</span>
-							</label>
-							<label class="radio-row" for="audit-neither">
-								<input
-									type="radio"
-									id="audit-neither"
-									name="exp2AuditTarget"
-									value="neither"
-									bind:group={exp2AuditTarget}
-									onchange={() => clearFieldError('exp2AuditTarget')}
-									required
-								/>
-								<span>Neither, I would not want a report even if it were free</span>
-							</label>
-						</div>
-					</fieldset>
+					<div class="question-box" class:error-box={isInvalid('exp2AuditTarget')}>
+						<fieldset class="question-fieldset">
+							<legend>If you could receive an AI audit report on one real U.S. senator, which would you pick?</legend>
+							<div class="radio-stack">
+								{#each orderedAuditTargets as opt}
+									<label class="radio-row" for="audit-{opt.value}">
+										<input
+											type="radio"
+											id="audit-{opt.value}"
+											name="exp2AuditTarget"
+											value={opt.value}
+											bind:group={exp2AuditTarget}
+											onchange={() => clearFieldError('exp2AuditTarget')}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+								<label class="radio-row" for="audit-neither">
+									<input
+										type="radio"
+										id="audit-neither"
+										name="exp2AuditTarget"
+										value="neither"
+										bind:group={exp2AuditTarget}
+										onchange={() => {
+											clearFieldError('exp2AuditTarget');
+											clearFieldError('exp2AuditWtp');
+										}}
+										required
+									/>
+									<span>Neither, I would not want a report even if it were free</span>
+								</label>
+							</div>
+						</fieldset>
+					</div>
 
 					{#if exp2AuditTarget === 'democratic_senator' || exp2AuditTarget === 'republican_senator'}
-						<div class="slider-group">
+						<div class="question-box slider-group" class:error-box={isInvalid('exp2AuditWtp')}>
 							<label class="slider-label" for="exp2-audit-wtp">
 								What is the most you would give up from your $2.00 bonus to receive this Pangram AI
 								audit report? You keep whatever you do not spend.
@@ -1289,35 +1428,138 @@
 								otherwise you keep the full $2.00. That means it is best to state the true maximum
 								you would pay.
 							</p>
-							<div class="slider-readout" aria-live="polite">
-								<span>
-									Pay up to ${(exp2AuditWtpCents / 100).toFixed(2)} (keep at least
-									${((200 - exp2AuditWtpCents) / 100).toFixed(2)})
-								</span>
+							<div
+								class="slider-readout"
+								class:slider-prompt={!exp2AuditWtpTouched}
+								id="exp2-audit-wtp-status"
+								aria-live="polite"
+							>
+								{#if exp2AuditWtpTouched}
+									<span>
+										Pay up to ${(exp2AuditWtpCents / 100).toFixed(2)} (keep at least
+										${((200 - exp2AuditWtpCents) / 100).toFixed(2)})
+									</span>
+								{:else}
+									<span>Move or click the slider to select your amount</span>
+								{/if}
 							</div>
 							<input
 								type="range"
 								id="exp2-audit-wtp"
 								name="exp2AuditWtpCents"
+								class:slider-untouched={!exp2AuditWtpTouched}
 								min="0"
 								max="200"
 								step="10"
 								value={exp2AuditWtpCents}
-								aria-describedby="wtp-mechanism-hint"
-								aria-valuetext="${(exp2AuditWtpCents / 100).toFixed(2)} out of 2 dollars"
+								aria-describedby="wtp-mechanism-hint exp2-audit-wtp-status"
+								aria-invalid={isInvalid('exp2AuditWtp') ? 'true' : undefined}
+								aria-valuetext={exp2AuditWtpTouched
+									? `$${(exp2AuditWtpCents / 100).toFixed(2)} out of 2 dollars`
+									: 'No amount selected yet'}
 								style="--attr-min: 0; --attr-max: 200; --control-value: {exp2AuditWtpCents};"
+								onpointerdown={() => {
+									exp2AuditWtpTouched = true;
+									clearFieldError('exp2AuditWtp');
+								}}
 								oninput={(e) => {
 									exp2AuditWtpCents = Number((e.currentTarget as HTMLInputElement).value);
 									exp2AuditWtpTouched = true;
+									clearFieldError('exp2AuditWtp');
+								}}
+								onchange={(e) => {
+									exp2AuditWtpCents = Number((e.currentTarget as HTMLInputElement).value);
+									exp2AuditWtpTouched = true;
+									clearFieldError('exp2AuditWtp');
 								}}
 							/>
-							<div class="scale-endpoints" aria-hidden="true">
+							<div class="scale-endpoints scale-endpoints-3" aria-hidden="true">
 								<span>$0.00 (Keep all $2.00)</span>
-								<span>$1.00</span>
-								<span>$2.00 (Spend full bonus)</span>
+								<span class="endpoint-mid">$1.00</span>
+								<span class="endpoint-high">$2.00 (Spend full bonus)</span>
 							</div>
 						</div>
 					{/if}
+
+					<div class="actions">
+						<button type="submit" class="btn-primary" enterkeyhint="next">Continue</button>
+					</div>
+				</form>
+			{:else if step === 7}
+				<form onsubmit={handleSubmit} novalidate>
+					<h1 tabindex="-1" bind:this={headingEl}>Tradeoffs in how Congress writes policy</h1>
+					<p class="intro">
+						Using AI writing tools in government could lower costs and speed up legislative work,
+						while keeping drafting human-written requires more staff time and taxpayer funding.
+					</p>
+
+					<div class="question-box" class:error-box={isInvalid('exp1TaxWtp')}>
+						<fieldset class="question-fieldset">
+							<legend>
+								Suppose Congress is deciding whether to require human staff to draft federal bills
+								without AI, or allow AI writing tools (reviewed by staff) to lower staffing costs.
+								What is the most you would be willing to pay in additional federal taxes per year to
+								keep federal bill drafting completely human-written?
+							</legend>
+							<div class="radio-stack">
+								{#each EXP1_TAX_WTP_OPTIONS as opt}
+									<label class="radio-row" for="tax-{opt.value}">
+										<input
+											type="radio"
+											id="tax-{opt.value}"
+											name="exp1TaxWtp"
+											value={opt.value}
+											bind:group={exp1TaxWtp}
+											onchange={() => clearFieldError('exp1TaxWtp')}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
+
+					<div class="question-box" class:error-box={isInvalid('exp1SpeedAccuracyChoice')}>
+						<fieldset class="question-fieldset">
+							<legend>
+								Suppose a bipartisan disaster relief bill needs to be drafted quickly. Assuming both
+								versions are approved by members of Congress, which option would you prefer?
+							</legend>
+							<div class="radio-stack">
+								<label class="radio-row" for="tradeoff-ai">
+									<input
+										type="radio"
+										id="tradeoff-ai"
+										name="exp1SpeedAccuracyChoice"
+										value="ai_faster_higher_accuracy"
+										bind:group={exp1SpeedAccuracyChoice}
+										onchange={() => clearFieldError('exp1SpeedAccuracyChoice')}
+										required
+									/>
+									<span>
+										<strong>AI-drafted bill:</strong> Drafted by an AI tool and reviewed by
+										congressional staff. Finished in 1 week with 95% technical accuracy.
+									</span>
+								</label>
+								<label class="radio-row" for="tradeoff-human">
+									<input
+										type="radio"
+										id="tradeoff-human"
+										name="exp1SpeedAccuracyChoice"
+										value="human_slower_lower_accuracy"
+										bind:group={exp1SpeedAccuracyChoice}
+										onchange={() => clearFieldError('exp1SpeedAccuracyChoice')}
+										required
+									/>
+									<span>
+										<strong>Human-drafted bill:</strong> Written entirely by legislators and
+										congressional staff without AI. Finished in 6 weeks with 90% technical accuracy.
+									</span>
+								</label>
+							</div>
+						</fieldset>
+					</div>
 
 					<div class="actions">
 						<button type="submit" class="btn-primary" enterkeyhint="next">Continue</button>
@@ -1327,8 +1569,9 @@
 				<form onsubmit={handleSubmit} novalidate>
 					<h1 tabindex="-1" bind:this={headingEl}>Final section: can you tell which texts used AI?</h1>
 					<p class="intro">
-						Below are four short political texts. Two were written by humans and two were written by
-						an AI tool. For each one, give your best guess. We will show your score on the next page.
+						Below are four short political texts. Some were written by humans and some were written
+						by an AI tool. For each one, give your best guess. We will show your score on the next
+						page.
 					</p>
 
 					{#each orderedQuizItems as item, idx}
@@ -1336,83 +1579,89 @@
 							<p class="quiz-context">Excerpt {idx + 1}: {item.context}</p>
 							<blockquote class="quiz-quote">{item.text}</blockquote>
 
-							<fieldset class="question-group compact" class:field-error={isInvalid(`guess_${item.id}`)}>
-								<legend>Was this excerpt written by a human or by AI?</legend>
-								<div class="radio-inline">
-									<label class="radio-pill" for="guess-{item.id}-human">
-										<input
-											type="radio"
-											id="guess-{item.id}-human"
-											name="guess-{item.id}"
-											value="human"
-											bind:group={quizGuesses[item.id]}
-											onchange={() => clearFieldError(`guess_${item.id}`)}
-											required
-										/>
-										<span>Written by a human</span>
-									</label>
-									<label class="radio-pill" for="guess-{item.id}-ai">
-										<input
-											type="radio"
-											id="guess-{item.id}-ai"
-											name="guess-{item.id}"
-											value="ai"
-											bind:group={quizGuesses[item.id]}
-											onchange={() => clearFieldError(`guess_${item.id}`)}
-											required
-										/>
-										<span>Written by AI</span>
-									</label>
-								</div>
-							</fieldset>
-
-							<fieldset class="question-group compact" class:field-error={isInvalid(`conf_${item.id}`)}>
-								<legend>How confident are you in that guess?</legend>
-								<div class="radio-inline">
-									{#each [
-										{ value: 'guessing', label: 'Mostly guessing' },
-										{ value: 'somewhat', label: 'Somewhat sure' },
-										{ value: 'very', label: 'Very sure' }
-									] as c}
-										<label class="radio-pill" for="conf-{item.id}-{c.value}">
+							<div class="question-box compact" class:error-box={isInvalid(`guess_${item.id}`)}>
+								<fieldset class="question-fieldset">
+									<legend>Was this excerpt written by a human or by AI?</legend>
+									<div class="radio-inline">
+										<label class="radio-pill" for="guess-{item.id}-human">
 											<input
 												type="radio"
-												id="conf-{item.id}-{c.value}"
-												name="conf-{item.id}"
-												value={c.value}
-												bind:group={quizConfidence[item.id]}
-												onchange={() => clearFieldError(`conf_${item.id}`)}
+												id="guess-{item.id}-human"
+												name="guess-{item.id}"
+												value="human"
+												bind:group={quizGuesses[item.id]}
+												onchange={() => clearFieldError(`guess_${item.id}`)}
 												required
 											/>
-											<span>{c.label}</span>
+											<span>Written by a human</span>
 										</label>
-									{/each}
-								</div>
-							</fieldset>
+										<label class="radio-pill" for="guess-{item.id}-ai">
+											<input
+												type="radio"
+												id="guess-{item.id}-ai"
+												name="guess-{item.id}"
+												value="ai"
+												bind:group={quizGuesses[item.id]}
+												onchange={() => clearFieldError(`guess_${item.id}`)}
+												required
+											/>
+											<span>Written by AI</span>
+										</label>
+									</div>
+								</fieldset>
+							</div>
+
+							<div class="question-box compact" class:error-box={isInvalid(`conf_${item.id}`)}>
+								<fieldset class="question-fieldset">
+									<legend>How confident are you in that guess?</legend>
+									<div class="radio-inline">
+										{#each [
+											{ value: 'guessing', label: 'Mostly guessing' },
+											{ value: 'somewhat', label: 'Somewhat sure' },
+											{ value: 'very', label: 'Very sure' }
+										] as c}
+											<label class="radio-pill" for="conf-{item.id}-{c.value}">
+												<input
+													type="radio"
+													id="conf-{item.id}-{c.value}"
+													name="conf-{item.id}"
+													value={c.value}
+													bind:group={quizConfidence[item.id]}
+													onchange={() => clearFieldError(`conf_${item.id}`)}
+													required
+												/>
+												<span>{c.label}</span>
+											</label>
+										{/each}
+									</div>
+								</fieldset>
+							</div>
 						</section>
 					{/each}
 
-					<fieldset class="question-group" class:field-error={isInvalid('personalAiUse')}>
-						<legend>Outside of this survey, how often do you personally use AI tools like ChatGPT, Claude, or Gemini?</legend>
-						<div class="radio-stack">
-							{#each AI_USE_OPTIONS as opt}
-								<label class="radio-row" for="aiuse-{opt.value}">
-									<input
-										type="radio"
-										id="aiuse-{opt.value}"
-										name="personalAiUse"
-										value={opt.value}
-										bind:group={personalAiUse}
-										onchange={() => clearFieldError('personalAiUse')}
-										required
-									/>
-									<span>{opt.label}</span>
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					<div class="question-box" class:error-box={isInvalid('personalAiUse')}>
+						<fieldset class="question-fieldset">
+							<legend>Outside of this survey, how often do you personally use AI tools like ChatGPT, Claude, or Gemini?</legend>
+							<div class="radio-stack">
+								{#each AI_USE_OPTIONS as opt}
+									<label class="radio-row" for="aiuse-{opt.value}">
+										<input
+											type="radio"
+											id="aiuse-{opt.value}"
+											name="personalAiUse"
+											value={opt.value}
+											bind:group={personalAiUse}
+											onchange={() => clearFieldError('personalAiUse')}
+											required
+										/>
+										<span>{opt.label}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
-					<div class="question-group">
+					<div class="question-box">
 						<label class="textarea-label" for="open-comment">
 							Optional: Is there anything else you would like to share about elected officials using
 							AI in government work?
@@ -1683,7 +1932,6 @@
 	}
 
 	.info-box,
-	.reminder-box,
 	.news-note,
 	.denial-note,
 	.debrief-box,
@@ -1693,6 +1941,48 @@
 		border-radius: 6px;
 		padding: 1.1rem 1.25rem;
 		margin-block-end: 1.35rem;
+	}
+
+	.fact-grid {
+		background: var(--surface-tint);
+		border: 1px solid #b8cddb;
+		border-radius: 6px;
+		margin: 0 0 1.4rem;
+		padding: 0;
+		overflow: clip;
+	}
+
+	.fact-row {
+		display: grid;
+		grid-template-columns: minmax(9.5rem, 12.5rem) minmax(0, 1fr);
+		gap: 0.4rem 1rem;
+		align-items: baseline;
+		padding: 0.8rem 1.1rem;
+	}
+
+	.fact-row + .fact-row {
+		border-block-start: 1px solid #cddce7;
+	}
+
+	.fact-row-highlight {
+		background: #e3edf4;
+	}
+
+	.fact-row dt {
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: #2f4b5e;
+		margin: 0;
+	}
+
+	.fact-row dd {
+		margin: 0;
+		color: var(--ink);
+	}
+
+	.vignette-setup {
+		color: var(--ink);
+		margin-block-end: 1rem;
 	}
 
 	.document-card {
@@ -1711,31 +2001,105 @@
 		border-block-end: 1px solid var(--border);
 	}
 
-	.doc-footnote {
-		margin-block-start: 1rem;
-		padding-block-start: 0.75rem;
-		border-block-start: 1px solid var(--border);
-		font-size: 0.9375rem;
-		color: var(--muted);
-	}
-
-	.process-note {
-		background: var(--surface-tint);
+	.doc-disclosure-box {
+		margin-block-start: 1.1rem;
+		padding: 0.95rem 1.1rem;
+		background: #edf3f7;
 		border: 1px solid #b8cddb;
 		border-radius: 6px;
-		padding: 1.1rem 1.25rem;
-		margin-block: 1.25rem 1.5rem;
-	}
-
-	.process-label {
-		font-weight: 600;
-		color: var(--accent);
-		margin-block-end: 0.35rem;
-	}
-
-	.process-text {
 		color: var(--ink);
+	}
+
+	.doc-disclosure-box p {
 		margin: 0;
+	}
+
+	.process-confirmation {
+		color: var(--ink);
+		font-size: 1rem;
+		padding: 0.95rem 1.15rem;
+		background: var(--surface-soft);
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		margin-block: 1.1rem 1.35rem;
+	}
+
+	.news-brief-header {
+		padding-block-end: 1.15rem;
+		margin-block-end: 1.25rem;
+		border-block-end: 1px solid var(--border);
+	}
+
+	.news-brief-header h1 {
+		margin-block-end: 0.75rem;
+	}
+
+	.news-meta-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+		margin-block-end: 0.85rem;
+		font-size: 0.9rem;
+	}
+
+	.party-pill {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.25rem 0.7rem;
+		border-radius: 999px;
+		font-weight: 600;
+		font-size: 0.875rem;
+		line-height: 1.25;
+		color: #ffffff;
+	}
+
+	.party-dem {
+		background: #1d4e6f;
+	}
+
+	.party-rep {
+		background: #8c2d2d;
+	}
+
+	.meta-item {
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	.meta-fact {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.2rem 0.65rem;
+		border-radius: 999px;
+		background: var(--surface-soft);
+		border: 1px solid var(--border);
+		color: var(--muted);
+		font-size: 0.875rem;
+		line-height: 1.25;
+	}
+
+	.news-subhead {
+		color: var(--muted);
+		margin: 0;
+	}
+
+	.section-divider {
+		border: 0;
+		border-block-start: 1px solid var(--border);
+		margin-block: 1.75rem;
+	}
+
+	.section-heading {
+		font-size: 1.25rem;
+		font-weight: 650;
+		line-height: 1.3;
+		color: var(--ink);
+		margin: 0 0 0.75rem;
+	}
+
+	.manip-intro {
+		margin-block-end: 1.15rem;
 	}
 
 	.pangram-card {
@@ -1818,29 +2182,48 @@
 		cursor: pointer;
 	}
 
-	.question-group {
+	.question-box {
 		border: 0;
 		padding: 0;
 		margin: 0 0 1.65rem;
 	}
 
-	.question-group.compact {
+	.question-box.compact {
 		margin-block-end: 1rem;
 	}
 
-	.question-group.sub-group {
+	.question-box.sub-box {
 		background: var(--surface-soft);
 		border: 1px solid var(--border);
 		border-radius: 6px;
 		padding: 1rem 1.15rem;
 	}
 
-	.question-group.field-error,
+	.question-box.error-box,
 	.consent-row.field-error {
 		background: var(--danger-bg);
 		border: 1px solid var(--danger-border);
 		border-radius: 6px;
 		padding: 0.9rem 1rem;
+	}
+
+	.question-fieldset {
+		border: 0;
+		margin: 0;
+		padding: 0;
+		min-inline-size: 0;
+	}
+
+	.visually-hidden {
+		position: absolute;
+		clip-path: inset(50%);
+		overflow: hidden;
+		inline-size: 1px;
+		block-size: 1px;
+		margin: -1px;
+		padding: 0;
+		border: 0;
+		white-space: nowrap;
 	}
 
 	legend,
@@ -1925,6 +2308,20 @@
 		margin-block-end: 0.5rem;
 	}
 
+	.scale-endpoints-3 {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		align-items: end;
+	}
+
+	.endpoint-mid {
+		text-align: center;
+	}
+
+	.endpoint-high {
+		text-align: end;
+	}
+
 	.likert-grid {
 		display: grid;
 		grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -1980,13 +2377,18 @@
 		margin-block-end: 0.4rem;
 	}
 
+	.slider-prompt {
+		font-weight: 500;
+		color: var(--muted);
+	}
+
 	/* Styled native range slider following Modern Web Guidance */
 	input[type='range'] {
 		--slider-track-size: 0.5rem;
 		--slider-thumb-size: 1.4rem;
 		--slider-track-radius: 999px;
 		--slider-thumb-radius: 50%;
-		--slider-track-color: #d5d2c9;
+		--slider-track-color: #87837a;
 		--slider-fill-color: var(--accent);
 		--slider-thumb-color: var(--accent);
 		--slider-direction: to right;
@@ -2002,6 +2404,15 @@
 		border: 0;
 		background: transparent;
 		cursor: pointer;
+	}
+
+	input[type='range']:dir(rtl) {
+		--slider-direction: to left;
+	}
+
+	input[type='range'].slider-untouched {
+		--slider-fill-color: #87837a;
+		--slider-thumb-color: #66635b;
 	}
 
 	@supports not (opacity: progress(1, 0, 100)) {
@@ -2200,6 +2611,11 @@
 	@media (max-width: 560px) {
 		.survey-container {
 			padding: 1rem 0.75rem 0;
+		}
+
+		.fact-row {
+			grid-template-columns: 1fr;
+			gap: 0.15rem;
 		}
 
 		.likert-grid {

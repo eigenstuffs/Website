@@ -22,9 +22,11 @@ export interface RandomAssignment {
 	response_id: string;
 	exp1_domain: Exp1Domain;
 	exp1_drafter: Exp1Drafter;
+	exp1_manip_order: string[];
 	exp2_party_target: 'copartisan' | 'outpartisan';
 	exp2_fallback_party: PartyCode;
 	exp2_source: Exp2Source;
+	exp2_audit_dem_first: boolean;
 	exp3_order: string[];
 	exp1_order_arm: 'exp1_first';
 }
@@ -61,111 +63,174 @@ export const EXP1_DOMAINS: Record<
 		accountabilityTarget: 'commitment',
 		headline: 'A member of Congress replies to a constituent',
 		setup:
-			'Last month, a resident in Representative Daniel Miller’s district wrote to his congressional office about rising electric bills and summer power outages. Representative Miller’s office sent back the following official letter:',
+			'Last month, a resident wrote to Representative Daniel Miller’s office about rising electric bills and summer power outages. His office sent back this official letter:',
 		excerptHeader: 'Office of Representative Daniel Miller',
 		excerptBody: [
-			'Thank you for writing to share how higher electric bills and recent outages have affected your household. Reliable, affordable power is a basic expectation for families across our district, and I hear this concern at nearly every town hall I hold.',
-			'This session, I am working with colleagues on the Energy Committee to require clearer utility rate notices and fund local grid upgrades that prevent summer blackouts. My office will keep tracking this issue closely and share updates as the committee moves forward.'
+			'Thank you for writing about higher electric bills and summer outages. Families in our district deserve power they can count on at a fair price, and I hear about this at almost every town hall.',
+			'This year, I am working on the Energy Committee to make utility bills clearer and fund grid upgrades that stop blackouts. My office will share updates as the bill moves forward.'
 		]
 	},
 	policy_bill: {
 		noun: 'bill',
 		nounCap: 'Bill',
-		accountabilityTarget: 'law',
+		accountabilityTarget: 'bill',
 		headline: 'A member of Congress introduces a federal bill',
 		setup:
-			'Last month, Representative Daniel Miller introduced the Local Grid Reliability and Ratepayer Protection Act, a 14-page federal bill aimed at reducing summer power outages and limiting sudden electric rate hikes. Below is an excerpt from the bill text:',
-		excerptHeader: 'H.R. 4812, Local Grid Reliability and Ratepayer Protection Act',
+			'Last month, Representative Daniel Miller introduced the Local Grid Reliability Act, a federal bill to cut summer power outages and limit sudden rate hikes. Here is a short excerpt:',
+		excerptHeader: 'H.R. 4812, Local Grid Reliability Act',
 		excerptBody: [
-			'Section 102. Regional electric utilities serving more than 100,000 residential customers shall publish quarterly reliability benchmarks, including average outage duration by county, and submit an annual grid hardening plan to the Federal Energy Regulatory Commission.',
-			'Section 103. A utility may not pass emergency wholesale power surcharges greater than 5 percent onto residential ratepayers without 30 days of public notice and a documented review of preventive maintenance spending.'
+			'Section 102. Large electric utilities must post county-level outage reports four times a year and file an annual plan to upgrade their local power grid.',
+			'Section 103. A utility may not add an emergency rate hike above 5 percent to home bills without 30 days of public notice and a review of past upkeep spending.'
 		]
 	}
 };
 
 export const EXP1_DRAFTER_TEXT: Record<
 	Exp1Drafter,
-	Record<Exp1Domain, { disclosure: string; shortLabel: string }>
+	Record<
+		Exp1Domain,
+		{
+			disclosure: string;
+			shortLabel: string;
+			headline: string;
+			whoValue: string;
+			reviewValue: string;
+		}
+	>
 > = {
 	politician: {
 		constituent_reply: {
-			disclosure: 'Representative Miller wrote this letter himself from start to finish.',
-			shortLabel: 'Representative Miller himself'
+			disclosure: 'Representative Daniel Miller wrote this letter himself from start to finish.',
+			shortLabel: 'Rep. Miller himself',
+			headline: 'Rep. Miller wrote this constituent letter himself',
+			whoValue: 'Rep. Daniel Miller himself',
+			reviewValue: 'Written directly by Rep. Miller'
 		},
 		policy_bill: {
-			disclosure: 'Representative Miller wrote the legislative text of this bill himself.',
-			shortLabel: 'Representative Miller himself'
+			disclosure:
+				'Representative Daniel Miller wrote the text of this bill himself from start to finish.',
+			shortLabel: 'Rep. Miller himself',
+			headline: 'Rep. Miller wrote this federal bill himself',
+			whoValue: 'Rep. Daniel Miller himself',
+			reviewValue: 'Written directly by Rep. Miller'
 		}
 	},
 	staffer: {
 		constituent_reply: {
 			disclosure:
-				'A 25-year-old staffer in Representative Miller’s office drafted this letter, and Representative Miller reviewed and approved it before it was sent.',
-			shortLabel: 'A junior staffer in the office (with Representative Miller’s approval)'
+				'A staffer on Rep. Miller’s personal office team drafted this letter, and Rep. Miller reviewed and approved it before it was sent.',
+			shortLabel: 'A staffer on Rep. Miller’s personal office team (with his review)',
+			headline: 'A staffer on Miller’s team drafted this letter',
+			whoValue: 'Staffer on Miller’s office team',
+			reviewValue: 'Yes, reviewed and approved by Rep. Miller'
 		},
 		policy_bill: {
 			disclosure:
-				'A 25-year-old legislative staffer in Representative Miller’s office drafted the bill text, and Representative Miller reviewed and approved it before introducing it.',
-			shortLabel: 'A junior staffer in the office (with Representative Miller’s approval)'
+				'A legislative staffer on Rep. Miller’s personal office team drafted this bill, and Rep. Miller reviewed and approved it before it was introduced.',
+			shortLabel: 'A staffer on Rep. Miller’s personal office team (with his review)',
+			headline: 'A staffer on Miller’s team drafted this bill',
+			whoValue: 'Staffer on Miller’s office team',
+			reviewValue: 'Yes, reviewed and approved by Rep. Miller'
 		}
 	},
 	lobbyist: {
 		constituent_reply: {
 			disclosure:
-				'An outside industry lobbying group that works on energy policy drafted this letter, and Representative Miller reviewed and approved it before it was sent.',
-			shortLabel: 'An outside industry lobbying group (with Representative Miller’s approval)'
+				'An outside energy industry lobbying group drafted this letter, and Rep. Miller reviewed and approved it before it was sent.',
+			shortLabel: 'An energy industry lobbying group (with his review)',
+			headline: 'An energy industry lobbyist drafted Rep. Miller’s letter',
+			whoValue: 'Energy industry lobbying group',
+			reviewValue: 'Yes, reviewed and approved by Rep. Miller'
 		},
 		policy_bill: {
 			disclosure:
-				'An outside industry lobbying group that works on energy policy drafted the bill text, and Representative Miller reviewed and approved it before introducing it.',
-			shortLabel: 'An outside industry lobbying group (with Representative Miller’s approval)'
+				'An outside energy industry lobbying group drafted this bill, and Rep. Miller reviewed and approved it before it was introduced.',
+			shortLabel: 'An energy industry lobbying group (with his review)',
+			headline: 'Rep. Miller’s bill was drafted by an energy lobbyist',
+			whoValue: 'Energy industry lobbying group',
+			reviewValue: 'Yes, reviewed and approved by Rep. Miller'
 		}
 	},
 	civil_servant: {
 		constituent_reply: {
 			disclosure:
-				'A nonpartisan policy analyst from Congress’s nonpartisan research office drafted this letter, and Representative Miller reviewed and approved it before it was sent.',
-			shortLabel: 'A nonpartisan congressional policy analyst (with Representative Miller’s approval)'
+				'A nonpartisan career government specialist (from Congress’s nonpartisan drafting office, serving both parties) drafted this letter, and Rep. Miller reviewed and approved it before it was sent.',
+			shortLabel:
+				'A nonpartisan career government specialist serving both parties (with his review)',
+			headline: 'A nonpartisan career government specialist drafted this letter',
+			whoValue: 'Nonpartisan career congressional specialist',
+			reviewValue: 'Yes, reviewed and approved by Rep. Miller'
 		},
 		policy_bill: {
 			disclosure:
-				'A nonpartisan policy analyst from Congress’s nonpartisan legislative drafting office wrote the bill text, and Representative Miller reviewed and approved it before introducing it.',
-			shortLabel: 'A nonpartisan congressional policy analyst (with Representative Miller’s approval)'
+				'A nonpartisan career government specialist (from Congress’s nonpartisan drafting office, serving both parties) drafted this bill, and Rep. Miller reviewed and approved it before it was introduced.',
+			shortLabel:
+				'A nonpartisan career government specialist serving both parties (with his review)',
+			headline: 'A nonpartisan career government specialist drafted this bill',
+			whoValue: 'Nonpartisan career congressional specialist',
+			reviewValue: 'Yes, reviewed and approved by Rep. Miller'
 		}
 	},
 	ai_human_review: {
 		constituent_reply: {
 			disclosure:
-				'Representative Miller’s office used an artificial intelligence (AI) writing tool to draft this letter, and Representative Miller reviewed and approved it before it was sent.',
-			shortLabel: 'An AI writing tool (with Representative Miller’s review and approval)'
+				'An artificial intelligence (AI) writing tool drafted this letter, and Rep. Miller reviewed and approved it before it was sent.',
+			shortLabel: 'An AI writing tool (reviewed and approved by Rep. Miller)',
+			headline: 'AI drafted Rep. Miller’s letter with his review',
+			whoValue: 'AI writing tool (with Miller’s review)',
+			reviewValue: 'Yes, reviewed and approved by Rep. Miller'
 		},
 		policy_bill: {
 			disclosure:
-				'Representative Miller’s office used an artificial intelligence (AI) writing tool to draft the bill text, and Representative Miller reviewed and approved it before introducing it.',
-			shortLabel: 'An AI writing tool (with Representative Miller’s review and approval)'
+				'An artificial intelligence (AI) writing tool drafted this bill, and Rep. Miller reviewed and approved it before it was introduced.',
+			shortLabel: 'An AI writing tool (reviewed and approved by Rep. Miller)',
+			headline: 'AI drafted Rep. Miller’s bill with his review',
+			whoValue: 'AI writing tool (with Miller’s review)',
+			reviewValue: 'Yes, reviewed and approved by Rep. Miller'
 		}
 	},
 	ai_autonomous: {
 		constituent_reply: {
 			disclosure:
-				'Representative Miller’s office used an artificial intelligence (AI) tool to draft and send this letter automatically, without Representative Miller reviewing it first.',
-			shortLabel: 'An AI writing tool automatically (without Representative Miller’s review)'
+				'An artificial intelligence (AI) writing tool drafted and sent this letter automatically. Rep. Miller did not review it first.',
+			shortLabel: 'An AI writing tool automatically (with no review by Rep. Miller)',
+			headline: 'AI wrote and sent Miller’s letter without review',
+			whoValue: 'AI writing tool (no human review)',
+			reviewValue: 'No, sent automatically without Rep. Miller’s review'
 		},
 		policy_bill: {
 			disclosure:
-				'Representative Miller’s office used an artificial intelligence (AI) tool to draft and finalize the bill text automatically, without Representative Miller reviewing it line by line.',
-			shortLabel: 'An AI writing tool automatically (without Representative Miller’s review)'
+				'An artificial intelligence (AI) writing tool drafted and finalized this bill automatically. Rep. Miller did not review it first.',
+			shortLabel: 'An AI writing tool automatically (with no review by Rep. Miller)',
+			headline: 'AI drafted and introduced Miller’s bill without review',
+			whoValue: 'AI writing tool (no human review)',
+			reviewValue: 'No, introduced automatically without Rep. Miller’s review'
 		}
 	}
 };
 
 export const EXP1_MANIP_OPTIONS: OptionItem[] = [
-	{ value: 'politician', label: 'Representative Miller wrote it himself' },
-	{ value: 'staffer', label: 'A staffer in his office drafted it and he approved it' },
-	{ value: 'lobbyist', label: 'An outside industry lobbying group drafted it and he approved it' },
-	{ value: 'civil_servant', label: 'A nonpartisan congressional analyst drafted it and he approved it' },
-	{ value: 'ai_human_review', label: 'An AI tool drafted it and he reviewed and approved it' },
-	{ value: 'ai_autonomous', label: 'An AI tool drafted and finalized it automatically without his review' }
+	{ value: 'politician', label: 'Rep. Miller wrote it himself' },
+	{
+		value: 'staffer',
+		label: 'A staffer on Rep. Miller’s personal office team drafted it (reviewed by him)'
+	},
+	{
+		value: 'lobbyist',
+		label: 'An outside energy industry lobbying group drafted it (reviewed by him)'
+	},
+	{
+		value: 'civil_servant',
+		label: 'A nonpartisan career government specialist serving both parties drafted it (reviewed by him)'
+	},
+	{
+		value: 'ai_human_review',
+		label: 'An AI writing tool drafted it, and Rep. Miller reviewed and approved it'
+	},
+	{
+		value: 'ai_autonomous',
+		label: 'An AI writing tool drafted it automatically, with no review by Rep. Miller'
+	}
 ];
 
 export const EXP1_LIKERT_ITEMS = [
@@ -191,9 +256,9 @@ export const EXP1_LIKERT_ITEMS = [
 	{
 		id: 'exp1_trust',
 		text: () =>
-			'How does learning how this was produced affect your trust in Representative Miller’s office?',
-		low: 'Much less trust',
-		high: 'Much more trust'
+			'How much do you trust Representative Miller’s office to represent the public interest?',
+		low: 'Not at all',
+		high: 'A great deal'
 	},
 	{
 		id: 'exp1_effort',
@@ -220,6 +285,79 @@ export const EXP2_STATEMENT = {
 		'This measure strengthens reimbursements for community clinics while capping out-of-pocket costs for widely used generic medications. By pairing targeted hospital grants with clearer drug pricing rules, the bill delivers practical relief without adding red tape for local doctors.'
 	]
 };
+
+export const EXP2_SOURCE_META: Record<
+	Exp2Source,
+	{
+		headline: (senatorParty: PartyCode, opposingParty: PartyCode) => string;
+		subhead: (senatorParty: PartyCode, opposingParty: PartyCode) => string;
+		factLabel: string;
+	}
+> = {
+	control: {
+		headline: (senatorParty) => `${senatorParty} Senator Alvarez explains her healthcare vote`,
+		subhead: () => 'Read the official statement from Senator Patricia Alvarez’s office below.',
+		factLabel: 'Official Senate statement only (no AI note or report)'
+	},
+	self_disclosure: {
+		headline: (senatorParty) =>
+			`${senatorParty} Senator Alvarez discloses using AI to write her statement`,
+		subhead: () =>
+			'Her official press release includes a note saying her office used an AI writing tool to draft almost all of the statement.',
+		factLabel: 'Senator Alvarez’s office disclosed using AI to write almost all of it'
+	},
+	pangram_independent: {
+		headline: (senatorParty) =>
+			`AI detector flags ${senatorParty} Senator Alvarez’s statement as 96% AI`,
+		subhead: () =>
+			'An independent software tool called Pangram analyzed her official press release and flagged it as likely AI-written.',
+		factLabel: 'Independent Pangram detector flagged it as 96% likely AI'
+	},
+	pangram_partisan_attack: {
+		headline: (senatorParty, opposingParty) =>
+			`${opposingParty} leaders attack ${senatorParty} Senator Alvarez with 96% AI score`,
+		subhead: (_senatorParty, opposingParty) =>
+			`${opposingParty} Party leaders circulated a Pangram detector report claiming her office used software instead of writing to voters directly.`,
+		factLabel: 'Opposing party circulated a Pangram report (96% likely AI)'
+	},
+	pangram_denied: {
+		headline: (senatorParty) =>
+			`${senatorParty} Senator Alvarez denies AI detector’s 96% score`,
+		subhead: () =>
+			'After Pangram flagged her statement as likely AI-written, her spokesperson said staff wrote it and called the detector unreliable.',
+		factLabel: 'Pangram flagged it as 96% likely AI, and her office denied it'
+	}
+};
+
+export const EXP2_MANIP_PARTY_OPTIONS: OptionItem[] = [
+	{ value: 'Democratic', label: 'Democratic' },
+	{ value: 'Republican', label: 'Republican' },
+	{ value: 'not_sure', label: 'Not sure' }
+];
+
+export const EXP2_MANIP_SOURCE_OPTIONS: OptionItem[] = [
+	{ value: 'control', label: 'Just the official statement, with no mention of AI' },
+	{
+		value: 'self_disclosure',
+		label:
+			'Senator Alvarez’s office disclosed in a note that it used AI to draft almost all of the statement'
+	},
+	{
+		value: 'pangram_independent',
+		label:
+			'An independent AI detector (Pangram) flagged the statement as 96% likely AI, with no partisan attack or denial'
+	},
+	{
+		value: 'pangram_partisan_attack',
+		label:
+			'Opposing-party leaders circulated a Pangram report flagging the statement as 96% likely AI'
+	},
+	{
+		value: 'pangram_denied',
+		label:
+			'A Pangram report flagged the statement as 96% likely AI, and Senator Alvarez’s office denied using AI'
+	}
+];
 
 export const QUIZ_EXCERPTS: QuizExcerpt[] = [
 	{
@@ -352,9 +490,11 @@ export function generateAssignment(): RandomAssignment {
 		response_id: createUuid(),
 		exp1_domain: pickOne(domains),
 		exp1_drafter: pickOne(drafters),
+		exp1_manip_order: shuffle(EXP1_MANIP_OPTIONS.map((o) => o.value)),
 		exp2_party_target: pickOne(partyTargets),
 		exp2_fallback_party: pickOne(fallbackParties),
 		exp2_source: pickOne(sources),
+		exp2_audit_dem_first: randomInt(2) === 0,
 		exp3_order: shuffle(QUIZ_EXCERPTS.map((q) => q.id)),
 		exp1_order_arm: 'exp1_first'
 	};
