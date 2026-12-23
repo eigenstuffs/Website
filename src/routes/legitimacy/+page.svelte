@@ -12,6 +12,7 @@
 		EXP2_MANIP_PARTY_OPTIONS,
 		EXP2_MANIP_SOURCE_OPTIONS,
 		EXP2_MEDIA_COPY,
+		EXP2_MPL_ROWS,
 		EXP2_STATEMENT,
 		GENDER_OPTIONS,
 		INTEREST_OPTIONS,
@@ -100,12 +101,16 @@
 	let exp2ViewChange = $state('');
 	let exp2DisclosureLaw = $state('');
 
-	// Step 6: Experiment 2 off-screen manipulation checks + behavioral WTP choice
+	// Step 6: Experiment 2 off-screen manipulation checks + 4-row Multiple Price List
 	let exp2ManipParty = $state('');
 	let exp2ManipSource = $state('');
 	let exp2AuditTarget = $state('');
-	let exp2AuditWtpCents = $state(50);
-	let exp2AuditWtpTouched = $state(false);
+	let exp2Mpl = $state<Record<string, string>>({
+		mpl_0: '',
+		mpl_25: '',
+		mpl_75: '',
+		mpl_150: ''
+	});
 
 	// Step 7: Policy tradeoffs (placed after Exp 2 so AI framing never primes Exp 2)
 	let exp1TaxWtp = $state('');
@@ -248,21 +253,20 @@
 			if (!attentionCheck) missing.push('attentionCheck');
 		} else if (step === 5) {
 			if (!exp2PolicySupport) missing.push('exp2PolicySupport');
+			if (!exp2Legitimacy) missing.push('exp2Legitimacy');
+			if (!exp2ViewChange) missing.push('exp2ViewChange');
 			if (!exp2AiProbTouched) missing.push('exp2AiProb');
 			if (isPangramArm && !exp2DetectorAccuracy) missing.push('exp2DetectorAccuracy');
 			if (isPangramArm && !exp2DetectorNeutrality) missing.push('exp2DetectorNeutrality');
-			if (!exp2Legitimacy) missing.push('exp2Legitimacy');
-			if (!exp2ViewChange) missing.push('exp2ViewChange');
 			if (!exp2DisclosureLaw) missing.push('exp2DisclosureLaw');
 		} else if (step === 6) {
 			if (!exp2ManipParty) missing.push('exp2ManipParty');
 			if (!exp2ManipSource) missing.push('exp2ManipSource');
 			if (!exp2AuditTarget) missing.push('exp2AuditTarget');
-			if (
-				(exp2AuditTarget === 'democratic_senator' || exp2AuditTarget === 'republican_senator') &&
-				!exp2AuditWtpTouched
-			) {
-				missing.push('exp2AuditWtp');
+			if (exp2AuditTarget === 'democratic_senator' || exp2AuditTarget === 'republican_senator') {
+				for (const row of EXP2_MPL_ROWS) {
+					if (!exp2Mpl[row.id]) missing.push(row.id);
+				}
 			}
 		} else if (step === 7) {
 			if (!exp1TaxWtp) missing.push('exp1TaxWtp');
@@ -298,8 +302,26 @@
 				? Number((exp1IndexValues.reduce((a, b) => a + b, 0) / exp1IndexValues.length).toFixed(3))
 				: null;
 
-		const auditWtpDollars =
-			exp2AuditTarget === 'neither' ? 0 : Number((exp2AuditWtpCents / 100).toFixed(2));
+		const wantsSenator =
+			exp2AuditTarget === 'democratic_senator' || exp2AuditTarget === 'republican_senator';
+		let mplMonotonic = true;
+		let auditWtpLowerDollars: number | null = 0;
+		if (wantsSenator) {
+			let sawCash = false;
+			let maxReportPrice = 0;
+			let anyReport = false;
+			for (const row of EXP2_MPL_ROWS) {
+				const choice = exp2Mpl[row.id];
+				if (choice === 'cash') {
+					sawCash = true;
+				} else if (choice === 'report') {
+					if (sawCash) mplMonotonic = false;
+					anyReport = true;
+					maxReportPrice = row.priceDollars;
+				}
+			}
+			auditWtpLowerDollars = mplMonotonic ? (anyReport ? maxReportPrice : 0) : null;
+		}
 
 		const quizDetails: Record<string, unknown> = {};
 		for (const q of orderedQuizItems) {
@@ -373,8 +395,12 @@
 				view_change: exp2ViewChange ? Number(exp2ViewChange) : null,
 				disclosure_law_support: exp2DisclosureLaw ? Number(exp2DisclosureLaw) : null,
 				audit_target: exp2AuditTarget,
-				audit_wtp_dollars: auditWtpDollars,
-				audit_wtp_touched: exp2AuditWtpTouched
+				mpl_0: wantsSenator ? exp2Mpl.mpl_0 : '',
+				mpl_25: wantsSenator ? exp2Mpl.mpl_25 : '',
+				mpl_75: wantsSenator ? exp2Mpl.mpl_75 : '',
+				mpl_150: wantsSenator ? exp2Mpl.mpl_150 : '',
+				mpl_monotonic: mplMonotonic,
+				audit_wtp_lower_dollars: auditWtpLowerDollars
 			},
 			exp3: {
 				quiz_score: quizScore,
@@ -520,7 +546,6 @@
 						<option value="politician">Politician</option>
 						<option value="staffer">Staffer</option>
 						<option value="lobbyist">Lobbyist</option>
-						<option value="civil_servant">Civil servant</option>
 						<option value="ai_human_review">AI + human review</option>
 						<option value="ai_autonomous">AI autonomous</option>
 					</select>
@@ -1163,91 +1188,47 @@
 			{:else if step === 5}
 				<form onsubmit={handleSubmit} novalidate>
 					<p class="stimulus-prompt">
-						Please review the Senate item below. We will ask for your views right after.
+						Please read the short news report below. We will ask for your views right after.
 					</p>
 
-					{#if assignment.exp2_source === 'control' || assignment.exp2_source === 'self_disclosure'}
-						<article class="press-release-card" aria-label="Official U.S. Senate press release">
-							<div class="pr-header">
-								<img
-									src="/legitimacy/capitol-seal.png"
-									alt="Engraved U.S. Capitol dome emblem"
-									class="capitol-seal-sm"
-								/>
-								<div class="pr-header-text">
-									<p class="pr-chamber">United States Senate</p>
-									<p class="pr-office">
-										Office of {EXP2_STATEMENT.senatorName} ({exp2PartyAbbrev})
-									</p>
-								</div>
-								<span
-									class="party-pill"
-									class:party-dem={exp2PartyInfo.senatorParty === 'Democratic'}
-									class:party-rep={exp2PartyInfo.senatorParty === 'Republican'}
-								>
-									{exp2PartyInfo.senatorParty}
-								</span>
-							</div>
+					<article class="news-article" aria-label="Capitol Wire news report">
+						<header class="news-masthead">
+							<span class="masthead-name">Capitol Wire</span>
+							<span class="masthead-date">November 3, 2026</span>
+						</header>
 
-							<p class="pr-meta">For immediate release, November 3, 2026</p>
-							<h1 class="pr-title" tabindex="-1" bind:this={headingEl}>
-								{exp2Media.headline(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
-							</h1>
+						<div class="article-party-row">
+							<span
+								class="party-pill"
+								class:party-dem={exp2PartyInfo.senatorParty === 'Democratic'}
+								class:party-rep={exp2PartyInfo.senatorParty === 'Republican'}
+							>
+								{exp2PartyInfo.senatorParty} Senator
+							</span>
+						</div>
 
-							<figure class="editorial-figure">
-								<img
-									src="/legitimacy/sen-alvarez-editorial.png"
-									alt="Senator Patricia Alvarez speaking to reporters in a Capitol corridor"
-									class="editorial-img"
-								/>
-								<figcaption class="editorial-caption">
-									Sen. Patricia Alvarez ({exp2PartyAbbrev}) speaks to reporters on Capitol Hill.
-								</figcaption>
-							</figure>
+						<h1 class="article-title" tabindex="-1" bind:this={headingEl}>
+							{exp2Media.headline(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
+						</h1>
+						<p class="article-byline">By David Chen, Capitol Reporter</p>
 
-							<div class="pr-body">
-								{#each EXP2_STATEMENT.excerpt as para}
-									<p>{para}</p>
-								{/each}
-							</div>
+						<figure class="editorial-figure">
+							<img
+								src="/legitimacy/sen-alvarez-editorial.png"
+								alt="Senator Patricia Alvarez speaking to reporters in a Capitol corridor"
+								class="editorial-img"
+							/>
+							<figcaption class="editorial-caption">
+								Sen. Patricia Alvarez ({exp2PartyAbbrev}) addresses reporters outside the Senate
+								chamber.
+							</figcaption>
+						</figure>
 
-							{#if assignment.exp2_source === 'self_disclosure'}
-								<div class="doc-disclosure-box">
-									<p>
-										<strong>Office disclosure:</strong> An AI writing tool was used to draft almost
-										all of this statement.
-									</p>
-								</div>
-							{/if}
-						</article>
-					{:else if assignment.exp2_source === 'pangram_independent' || assignment.exp2_source === 'pangram_denied'}
-						<article class="news-article" aria-label="Capitol Wire news report">
-							<header class="news-masthead">
-								<span class="masthead-name">Capitol Wire</span>
-								<span class="masthead-date">November 3, 2026</span>
-							</header>
+						<p class="article-body">
+							{exp2Media.lead(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
+						</p>
 
-							<h1 class="article-title" tabindex="-1" bind:this={headingEl}>
-								{exp2Media.headline(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
-							</h1>
-							<p class="article-byline">By David Chen, Capitol Reporter</p>
-
-							<figure class="editorial-figure">
-								<img
-									src="/legitimacy/sen-alvarez-editorial.png"
-									alt="Senator Patricia Alvarez speaking to reporters in a Capitol corridor"
-									class="editorial-img"
-								/>
-								<figcaption class="editorial-caption">
-									Sen. Patricia Alvarez ({exp2PartyAbbrev}) addresses reporters outside the Senate
-									chamber.
-								</figcaption>
-							</figure>
-
-							<p class="article-body">
-								{exp2Media.lead(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
-							</p>
-
+						{#if isPangramArm}
 							<figure class="pangram-figure">
 								<img
 									src="/legitimacy/pangram-report.png"
@@ -1258,84 +1239,32 @@
 									Pangram analysis of Sen. Patricia Alvarez’s official vote statement.
 								</figcaption>
 							</figure>
+						{/if}
 
-							{#if assignment.exp2_source === 'pangram_denied'}
-								<blockquote class="pull-quote">
-									<p>“{exp2Media.denialQuote}”</p>
-									<footer>Spokesperson for Sen. Patricia Alvarez ({exp2PartyAbbrev})</footer>
-								</blockquote>
-							{/if}
+						{#if assignment.exp2_source === 'pangram_denied'}
+							<blockquote class="pull-quote">
+								<p>“{exp2Media.denialQuote}”</p>
+								<footer>Spokesperson for Sen. Patricia Alvarez ({exp2PartyAbbrev})</footer>
+							</blockquote>
+						{/if}
 
-							<div class="statement-reference">
-								<p class="statement-ref-label">
-									Excerpt from Sen. Alvarez’s ({exp2PartyAbbrev}) official statement
-								</p>
-								{#each EXP2_STATEMENT.excerpt as para}
-									<p>{para}</p>
-								{/each}
-							</div>
-						</article>
-					{:else if assignment.exp2_source === 'pangram_partisan_attack'}
-						<h1 class="visually-hidden" tabindex="-1" bind:this={headingEl}>
-							Campaign response regarding {exp2PartyInfo.senatorParty} Senator Patricia Alvarez
-						</h1>
-
-						<article class="social-card" aria-label="Social media post from opposing party account">
-							<header class="social-header">
-								<div
-									class="social-avatar"
-									class:avatar-rep={exp2PartyInfo.opposingParty === 'Republican'}
-									class:avatar-dem={exp2PartyInfo.opposingParty === 'Democratic'}
-									aria-hidden="true"
-								>
-									{exp2Media.socialMonogram?.(exp2PartyInfo.opposingParty)}
-								</div>
-								<div class="social-author">
-									<p class="social-name">
-										{exp2Media.socialName?.(exp2PartyInfo.opposingParty)}
-									</p>
-									<p class="social-handle">
-										{exp2Media.socialHandle?.(exp2PartyInfo.opposingParty)}
-										<span class="social-time">2h</span>
-									</p>
-								</div>
-							</header>
-
-							<p class="social-body">
-								{exp2Media.socialPost?.(exp2PartyInfo.senatorParty)}
+						<div class="statement-reference">
+							<p class="statement-ref-label">
+								Excerpt from Sen. Alvarez’s ({exp2PartyAbbrev}) official statement
 							</p>
-
-							<figure class="social-media-wrap">
-								<img
-									src="/legitimacy/pangram-report.png"
-									alt="Pangram AI text detection dashboard showing 96% AI-Generated and 4% Human on Senator Alvarez’s statement"
-									class="pangram-img"
-								/>
-							</figure>
-
-							<div class="social-metrics" aria-hidden="true">
-								<span>418 Replies</span>
-								<span>1.9K Reposts</span>
-								<span>6.4K Likes</span>
-							</div>
-						</article>
-
-						<div class="social-ref-card">
-							<img
-								src="/legitimacy/sen-alvarez-editorial.png"
-								alt="Senator Patricia Alvarez speaking to reporters in a Capitol corridor"
-								class="social-ref-thumb"
-							/>
-							<div class="social-ref-body">
-								<p class="statement-ref-label">
-									Original statement: Office of Sen. Patricia Alvarez ({exp2PartyAbbrev})
-								</p>
-								{#each EXP2_STATEMENT.excerpt as para}
-									<p>{para}</p>
-								{/each}
-							</div>
+							{#each EXP2_STATEMENT.excerpt as para}
+								<p>{para}</p>
+							{/each}
+							{#if assignment.exp2_source === 'self_disclosure'}
+								<div class="doc-disclosure-box">
+									<p>
+										<strong>Office disclosure:</strong> An AI writing tool was used to draft almost
+										all of this statement.
+									</p>
+								</div>
+							{/if}
 						</div>
-					{/if}
+					</article>
 
 					<div class="question-box" class:error-box={isInvalid('exp2PolicySupport')}>
 						<fieldset class="question-fieldset">
@@ -1372,6 +1301,70 @@
 							</div>
 						</fieldset>
 					</div>
+
+					<div class="question-box" class:error-box={isInvalid('exp2Legitimacy')}>
+						<fieldset class="question-fieldset">
+							<legend>How legitimate is Senator Alvarez’s statement as an official explanation of her vote?</legend>
+							<div class="scale-endpoints" aria-hidden="true">
+								<span>1 = Not at all legitimate</span>
+								<span class="endpoint-high">7 = Completely legitimate</span>
+							</div>
+							<div class="likert-grid">
+								{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
+									<label class="likert-cell" for="exp2leg-{num}">
+										<input
+											type="radio"
+											id="exp2leg-{num}"
+											name="exp2Legitimacy"
+											value={num}
+											bind:group={exp2Legitimacy}
+											onchange={() => clearFieldError('exp2Legitimacy')}
+											required
+										/>
+										<span>{num}</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
+
+					<div class="question-box" class:error-box={isInvalid('exp2ViewChange')}>
+						<fieldset class="question-fieldset">
+							<legend>How does what you just read change your overall view of Senator Alvarez?</legend>
+							<div class="scale-endpoints scale-endpoints-3" aria-hidden="true">
+								<span>1 = Much more negative</span>
+								<span class="endpoint-mid">4 = No change</span>
+								<span class="endpoint-high">7 = Much more positive</span>
+							</div>
+							<div class="likert-grid">
+								{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
+									<label class="likert-cell" for="exp2view-{num}">
+										<input
+											type="radio"
+											id="exp2view-{num}"
+											name="exp2ViewChange"
+											value={num}
+											bind:group={exp2ViewChange}
+											onchange={() => clearFieldError('exp2ViewChange')}
+											required
+										/>
+										<span>
+											{num}
+											{#if num === '1'}
+												<span class="visually-hidden">(Much more negative)</span>
+											{:else if num === '4'}
+												<span class="visually-hidden">(No change)</span>
+											{:else if num === '7'}
+												<span class="visually-hidden">(Much more positive)</span>
+											{/if}
+										</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
+
+					<hr class="section-divider" />
 
 					<div class="question-box slider-group" class:error-box={isInvalid('exp2AiProb')}>
 						<label class="slider-label" for="exp2-ai-prob">
@@ -1480,68 +1473,6 @@
 							</fieldset>
 						</div>
 					{/if}
-
-					<div class="question-box" class:error-box={isInvalid('exp2Legitimacy')}>
-						<fieldset class="question-fieldset">
-							<legend>How legitimate is Senator Alvarez’s statement as an official explanation of her vote?</legend>
-							<div class="scale-endpoints" aria-hidden="true">
-								<span>1 = Not at all legitimate</span>
-								<span class="endpoint-high">7 = Completely legitimate</span>
-							</div>
-							<div class="likert-grid">
-								{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
-									<label class="likert-cell" for="exp2leg-{num}">
-										<input
-											type="radio"
-											id="exp2leg-{num}"
-											name="exp2Legitimacy"
-											value={num}
-											bind:group={exp2Legitimacy}
-											onchange={() => clearFieldError('exp2Legitimacy')}
-											required
-										/>
-										<span>{num}</span>
-									</label>
-								{/each}
-							</div>
-						</fieldset>
-					</div>
-
-					<div class="question-box" class:error-box={isInvalid('exp2ViewChange')}>
-						<fieldset class="question-fieldset">
-							<legend>How does what you just read change your overall view of Senator Alvarez?</legend>
-							<div class="scale-endpoints scale-endpoints-3" aria-hidden="true">
-								<span>1 = Much more negative</span>
-								<span class="endpoint-mid">4 = No change</span>
-								<span class="endpoint-high">7 = Much more positive</span>
-							</div>
-							<div class="likert-grid">
-								{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
-									<label class="likert-cell" for="exp2view-{num}">
-										<input
-											type="radio"
-											id="exp2view-{num}"
-											name="exp2ViewChange"
-											value={num}
-											bind:group={exp2ViewChange}
-											onchange={() => clearFieldError('exp2ViewChange')}
-											required
-										/>
-										<span>
-											{num}
-											{#if num === '1'}
-												<span class="visually-hidden">(Much more negative)</span>
-											{:else if num === '4'}
-												<span class="visually-hidden">(No change)</span>
-											{:else if num === '7'}
-												<span class="visually-hidden">(Much more positive)</span>
-											{/if}
-										</span>
-									</label>
-								{/each}
-							</div>
-						</fieldset>
-					</div>
 
 					<div class="question-box" class:error-box={isInvalid('exp2DisclosureLaw')}>
 						<fieldset class="question-fieldset">
@@ -1656,7 +1587,7 @@
 										<span>{opt.label}</span>
 									</label>
 								{/each}
-								<label class="radio-row" for="audit-neither">
+									<label class="radio-row" for="audit-neither">
 									<input
 										type="radio"
 										id="audit-neither"
@@ -1665,7 +1596,9 @@
 										bind:group={exp2AuditTarget}
 										onchange={() => {
 											clearFieldError('exp2AuditTarget');
-											clearFieldError('exp2AuditWtp');
+											for (const row of EXP2_MPL_ROWS) {
+												clearFieldError(row.id);
+											}
 										}}
 										required
 									/>
@@ -1676,67 +1609,51 @@
 					</div>
 
 					{#if exp2AuditTarget === 'democratic_senator' || exp2AuditTarget === 'republican_senator'}
-						<div class="question-box slider-group" class:error-box={isInvalid('exp2AuditWtp')}>
-							<label class="slider-label" for="exp2-audit-wtp">
-								What is the most you would give up from your $2.00 bonus to receive this Pangram AI
-								audit report? You keep whatever you do not spend.
-							</label>
-							<p class="field-hint" id="wtp-mechanism-hint">
-								If selected, a random price between $0.00 and $2.00 will be drawn. If your maximum
-								amount is at least that price, you pay the random price and receive the report;
-								otherwise you keep the full $2.00. That means it is best to state the true maximum
-								you would pay.
+						<div class="mpl-block">
+							<p class="mpl-instructions">
+								For each row below, choose whether you would rather receive the Pangram audit report
+								or keep more cash. If you are selected for the $2.00 bonus, one of the four rows will
+								be picked at random to count — so just choose what you truly prefer on each row.
 							</p>
-							<div
-								class="slider-readout"
-								class:slider-prompt={!exp2AuditWtpTouched}
-								id="exp2-audit-wtp-status"
-								aria-live="polite"
-							>
-								{#if exp2AuditWtpTouched}
-									<span>
-										Pay up to ${(exp2AuditWtpCents / 100).toFixed(2)} (keep at least
-										${((200 - exp2AuditWtpCents) / 100).toFixed(2)})
-									</span>
-								{:else}
-									<span>Move or click the slider to select your amount</span>
-								{/if}
-							</div>
-							<input
-								type="range"
-								id="exp2-audit-wtp"
-								name="exp2AuditWtpCents"
-								class:slider-untouched={!exp2AuditWtpTouched}
-								min="0"
-								max="200"
-								step="10"
-								value={exp2AuditWtpCents}
-								aria-describedby="wtp-mechanism-hint exp2-audit-wtp-status"
-								aria-invalid={isInvalid('exp2AuditWtp') ? 'true' : undefined}
-								aria-valuetext={exp2AuditWtpTouched
-									? `$${(exp2AuditWtpCents / 100).toFixed(2)} out of 2 dollars`
-									: 'No amount selected yet'}
-								style="--attr-min: 0; --attr-max: 200; --control-value: {exp2AuditWtpCents};"
-								onpointerdown={() => {
-									exp2AuditWtpTouched = true;
-									clearFieldError('exp2AuditWtp');
-								}}
-								oninput={(e) => {
-									exp2AuditWtpCents = Number((e.currentTarget as HTMLInputElement).value);
-									exp2AuditWtpTouched = true;
-									clearFieldError('exp2AuditWtp');
-								}}
-								onchange={(e) => {
-									exp2AuditWtpCents = Number((e.currentTarget as HTMLInputElement).value);
-									exp2AuditWtpTouched = true;
-									clearFieldError('exp2AuditWtp');
-								}}
-							/>
-							<div class="scale-endpoints scale-endpoints-3" aria-hidden="true">
-								<span>$0.00 (Keep all $2.00)</span>
-								<span class="endpoint-mid">$1.00</span>
-								<span class="endpoint-high">$2.00 (Spend full bonus)</span>
-							</div>
+							{#each EXP2_MPL_ROWS as row}
+								<div class="question-box compact" class:error-box={isInvalid(row.id)}>
+									<fieldset class="question-fieldset">
+										<legend class="mpl-legend">
+											{#if row.priceDollars === 0}
+												Free ($0.00 off your $2.00 bonus)
+											{:else}
+												Cost: ${row.priceDollars.toFixed(2)} off your $2.00 bonus
+											{/if}
+										</legend>
+										<div class="radio-grid-2">
+											<label class="radio-pill" for="{row.id}-report">
+												<input
+													type="radio"
+													id="{row.id}-report"
+													name={row.id}
+													value="report"
+													bind:group={exp2Mpl[row.id]}
+													onchange={() => clearFieldError(row.id)}
+													required
+												/>
+												<span>{row.reportLabel}</span>
+											</label>
+											<label class="radio-pill" for="{row.id}-cash">
+												<input
+													type="radio"
+													id="{row.id}-cash"
+													name={row.id}
+													value="cash"
+													bind:group={exp2Mpl[row.id]}
+													onchange={() => clearFieldError(row.id)}
+													required
+												/>
+												<span>{row.cashLabel}</span>
+											</label>
+										</div>
+									</fieldset>
+								</div>
+							{/each}
 						</div>
 					{/if}
 
@@ -1841,7 +1758,7 @@
 							<div class="question-box compact" class:error-box={isInvalid(`guess_${item.id}`)}>
 								<fieldset class="question-fieldset">
 									<legend>Was this excerpt written by a human or by AI?</legend>
-									<div class="radio-inline">
+									<div class="radio-grid-2">
 										<label class="radio-pill" for="guess-{item.id}-human">
 											<input
 												type="radio"
@@ -1873,9 +1790,9 @@
 							<div class="question-box compact" class:error-box={isInvalid(`conf_${item.id}`)}>
 								<fieldset class="question-fieldset">
 									<legend>How confident are you in that guess?</legend>
-									<div class="radio-inline">
+									<div class="radio-grid-3">
 										{#each [
-											{ value: 'guessing', label: 'Mostly guessing' },
+											{ value: 'guessing', label: 'Guessing' },
 											{ value: 'somewhat', label: 'Somewhat sure' },
 											{ value: 'very', label: 'Very sure' }
 										] as c}
@@ -2229,6 +2146,10 @@
 		color: var(--muted);
 	}
 
+	.article-party-row {
+		margin-block-end: 0.7rem;
+	}
+
 	.article-title {
 		font-family: Georgia, 'Times New Roman', serif;
 		font-size: clamp(1.375rem, 3vw, 1.75rem);
@@ -2310,13 +2231,6 @@
 		block-size: 4.5rem;
 		margin: 0 auto 0.55rem;
 		object-fit: contain;
-	}
-
-	.capitol-seal-sm {
-		inline-size: 3.25rem;
-		block-size: 3.25rem;
-		object-fit: contain;
-		flex-shrink: 0;
 	}
 
 	.letterhead-org {
@@ -2448,65 +2362,6 @@
 		user-select: none;
 	}
 
-	/* Official U.S. Senate press release card */
-	.press-release-card {
-		background: #fcfbf8;
-		border: 1px solid #bab6aa;
-		border-radius: 6px;
-		padding: clamp(1.35rem, 3.5vw, 2.1rem);
-		margin-block-end: 1.5rem;
-	}
-
-	.pr-header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.85rem;
-		padding-block-end: 0.9rem;
-		margin-block-end: 1rem;
-		border-block-end: 1px solid #c5cbd4;
-	}
-
-	.pr-header-text {
-		flex: 1 1 12rem;
-	}
-
-	.pr-chamber {
-		font-family: Georgia, 'Times New Roman', serif;
-		font-size: 1.05rem;
-		font-weight: 700;
-		color: #1a2f4b;
-		margin: 0;
-	}
-
-	.pr-office {
-		font-size: 0.9rem;
-		color: var(--muted);
-		margin: 0.1rem 0 0;
-	}
-
-	.pr-meta {
-		font-size: 0.875rem;
-		color: var(--muted);
-		margin: 0 0 0.5rem;
-	}
-
-	.pr-title {
-		font-family: Georgia, 'Times New Roman', serif;
-		font-size: clamp(1.25rem, 2.6vw, 1.55rem);
-		font-weight: 700;
-		line-height: 1.28;
-		color: #161513;
-		margin: 0 0 1.05rem;
-	}
-
-	.pr-body {
-		font-family: Georgia, 'Times New Roman', serif;
-		font-size: 1.02rem;
-		line-height: 1.66;
-		color: #1f1e1b;
-	}
-
 	/* Pull-quote denial block (uniform hairline border, no left lip) */
 	.pull-quote {
 		margin: 1.25rem 0;
@@ -2549,118 +2404,23 @@
 		margin: 0 0 0.55rem;
 	}
 
-	/* Opposing-party social media card */
-	.social-card {
-		background: #ffffff;
-		border: 1px solid #cfd5dd;
-		border-radius: 12px;
-		padding: 1.15rem 1.25rem;
-		margin-block-end: 1.1rem;
+	.mpl-block {
+		margin-block-start: 0.5rem;
 	}
 
-	.social-header {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		margin-block-end: 0.75rem;
+	.mpl-instructions {
+		font-size: 0.95rem;
+		color: var(--muted);
+		margin: 0 0 1.1rem;
 	}
 
-	.social-avatar {
-		inline-size: 2.75rem;
-		block-size: 2.75rem;
-		border-radius: 999px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-weight: 700;
-		font-size: 1.1rem;
-		color: #ffffff;
-		flex-shrink: 0;
+	.mpl-legend {
+		font-size: 0.9375rem;
+		margin-block-end: 0.45rem;
 	}
 
-	.avatar-rep {
-		background: #8c2d2d;
-	}
-
-	.avatar-dem {
-		background: #1d4e6f;
-	}
-
-	.social-author {
-		min-inline-size: 0;
-	}
-
-	.social-name {
-		font-weight: 700;
-		font-size: 0.98rem;
-		color: #111827;
-		line-height: 1.25;
-		margin: 0;
-	}
-
-	.social-handle {
-		font-size: 0.875rem;
-		color: #536471;
-		margin: 0.1rem 0 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-
-	.social-time {
-		color: #6b7280;
-	}
-
-	.social-body {
-		font-size: 1.03rem;
-		line-height: 1.5;
-		color: #0f1419;
-		margin: 0 0 0.85rem;
-	}
-
-	.social-media-wrap {
-		margin: 0 0 0.8rem;
-	}
-
-	.social-metrics {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 1.35rem;
-		padding-block-start: 0.65rem;
-		border-block-start: 1px solid #e5e7eb;
-		font-size: 0.85rem;
-		color: #536471;
-	}
-
-	.social-ref-card {
-		display: flex;
-		gap: 1rem;
-		align-items: flex-start;
-		background: #f8f7f4;
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		padding: 1rem 1.1rem;
-		margin-block-end: 1.5rem;
-	}
-
-	.social-ref-thumb {
-		inline-size: 6rem;
-		block-size: 4.5rem;
-		object-fit: cover;
-		border-radius: 4px;
-		border: 1px solid var(--border);
-		flex-shrink: 0;
-	}
-
-	.social-ref-body {
-		font-size: 0.92rem;
-		line-height: 1.55;
-		color: #2f2d29;
-		min-inline-size: 0;
-	}
-
-	.social-ref-body p:last-child {
-		margin-block-end: 0;
+	.mpl-block .radio-pill {
+		white-space: normal;
 	}
 
 	.info-box,
@@ -2839,28 +2599,47 @@
 		flex-shrink: 0;
 	}
 
-	.radio-inline {
-		display: flex;
-		flex-wrap: wrap;
+	.radio-grid-2 {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.6rem;
+	}
+
+	.radio-grid-3 {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 0.6rem;
 	}
 
 	.radio-pill {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
-		gap: 0.55rem;
+		justify-content: flex-start;
+		gap: 0.5rem;
 		min-block-size: 48px;
-		padding: 0.6rem 1rem;
+		padding: 0.6rem 0.75rem;
 		border: 1px solid var(--border);
 		border-radius: 6px;
 		background: var(--surface);
+		font-size: 0.9375rem;
 		cursor: pointer;
-		flex: 1 1 10rem;
+		white-space: nowrap;
+	}
+
+	.radio-pill input[type='radio'] {
+		inline-size: 1.1rem;
+		block-size: 1.1rem;
+		margin: 0;
+		flex-shrink: 0;
 	}
 
 	.radio-pill:has(input:checked) {
 		border-color: var(--accent);
 		background: var(--surface-tint);
+	}
+
+	.quiz-card .question-box.compact:last-child {
+		margin-block-end: 0;
 	}
 
 	.scale-endpoints {
@@ -2927,12 +2706,6 @@
 
 	.slider-group {
 		margin-block: 1.5rem 1.75rem;
-	}
-
-	.field-hint {
-		font-size: 0.9rem;
-		color: var(--muted);
-		margin-block: -0.35rem 0.85rem;
 	}
 
 	.slider-readout {
@@ -3177,13 +2950,13 @@
 			padding: 1rem 0.75rem 0;
 		}
 
-		.social-ref-card {
-			flex-direction: column;
+		.radio-grid-2,
+		.radio-grid-3 {
+			grid-template-columns: 1fr;
 		}
 
-		.social-ref-thumb {
-			inline-size: 100%;
-			block-size: auto;
+		.radio-pill {
+			white-space: normal;
 		}
 
 		.likert-grid {

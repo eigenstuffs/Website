@@ -4,7 +4,6 @@ export type Exp1Drafter =
 	| 'politician'
 	| 'staffer'
 	| 'lobbyist'
-	| 'civil_servant'
 	| 'ai_human_review'
 	| 'ai_autonomous';
 
@@ -159,26 +158,6 @@ export const EXP1_DRAFTER_TEXT: Record<
 			reviewValue: 'Yes, reviewed and approved by Rep. Miller'
 		}
 	},
-	civil_servant: {
-		constituent_reply: {
-			disclosure:
-				'A nonpartisan career government specialist (from Congress’s nonpartisan drafting office, serving both parties) drafted this letter, and Rep. Miller reviewed and approved it before it was sent.',
-			shortLabel:
-				'A nonpartisan career government specialist serving both parties (with his review)',
-			headline: 'A nonpartisan career government specialist drafted this letter',
-			whoValue: 'Nonpartisan career congressional specialist',
-			reviewValue: 'Yes, reviewed and approved by Rep. Miller'
-		},
-		policy_bill: {
-			disclosure:
-				'A nonpartisan career government specialist (from Congress’s nonpartisan drafting office, serving both parties) drafted this bill, and Rep. Miller reviewed and approved it before it was introduced.',
-			shortLabel:
-				'A nonpartisan career government specialist serving both parties (with his review)',
-			headline: 'A nonpartisan career government specialist drafted this bill',
-			whoValue: 'Nonpartisan career congressional specialist',
-			reviewValue: 'Yes, reviewed and approved by Rep. Miller'
-		}
-	},
 	ai_human_review: {
 		constituent_reply: {
 			disclosure:
@@ -226,10 +205,6 @@ export const EXP1_MANIP_OPTIONS: OptionItem[] = [
 	{
 		value: 'lobbyist',
 		label: 'An outside energy industry lobbying group drafted it (reviewed by him)'
-	},
-	{
-		value: 'civil_servant',
-		label: 'A nonpartisan career government specialist serving both parties drafted it (reviewed by him)'
 	},
 	{
 		value: 'ai_human_review',
@@ -342,47 +317,72 @@ export const EXP2_MEDIA_COPY: Record<
 	{
 		headline: (senatorParty: PartyCode, opposingParty: PartyCode) => string;
 		lead: (senatorParty: PartyCode, opposingParty: PartyCode) => string;
-		socialHandle?: (opposingParty: PartyCode) => string;
-		socialName?: (opposingParty: PartyCode) => string;
-		socialMonogram?: (opposingParty: PartyCode) => string;
-		socialPost?: (senatorParty: PartyCode) => string;
 		denialQuote?: string;
 	}
 > = {
 	control: {
-		headline: () => 'Alvarez Backs Rural Hospital and Prescription Drug Cost Stabilization Act',
-		lead: () => ''
+		headline: () => 'Alvarez backs rural hospital and prescription drug bill',
+		lead: (senatorParty) =>
+			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act.`
 	},
 	self_disclosure: {
-		headline: () => 'Alvarez Backs Rural Hospital and Prescription Drug Cost Stabilization Act',
-		lead: () => ''
+		headline: () => 'Alvarez backs rural hospital bill in AI-drafted vote statement',
+		lead: (senatorParty) =>
+			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act. A disclosure note attached to her official release stated that her office used an AI writing tool to draft almost all of the statement.`
 	},
 	pangram_independent: {
-		headline: () => 'Alvarez backs rural hospital bill as AI detector flags her vote statement',
+		headline: () => 'Alvarez backs rural hospital bill as AI detector flags vote statement',
 		lead: (senatorParty) =>
-			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act. Separately, a review using Pangram, an AI text detection tool, flagged the official statement as likely AI-generated.`
+			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act. An independent review using Pangram, an AI text detection tool, flagged the official statement as 96% likely AI-generated.`
 	},
 	pangram_partisan_attack: {
-		headline: () => 'Alvarez Backs Rural Hospital and Prescription Drug Cost Stabilization Act',
-		lead: () => '',
-		socialName: (opposingParty) =>
-			opposingParty === 'Republican'
-				? 'Senate Republican Rapid Response'
-				: 'Senate Democratic Rapid Response',
-		socialHandle: (opposingParty) =>
-			opposingParty === 'Republican' ? '@SenateGOPWatch' : '@SenateDemWatch',
-		socialMonogram: (opposingParty) => (opposingParty === 'Republican' ? 'R' : 'D'),
-		socialPost: (senatorParty) =>
-			`We ran ${senatorParty} Sen. Patricia Alvarez’s latest statement on rural hospitals through Pangram’s AI detector. Result: 96% AI-generated. Voters deserve to hear from their senator, not a chatbot.`
+		headline: () => 'Opposing party flags Alvarez’s rural hospital statement with AI detector',
+		lead: (senatorParty, opposingParty) =>
+			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act. ${opposingParty} Party leaders ran the statement through Pangram, an AI text detection tool, and circulated its 96% AI-generated score to argue her office relied on software instead of writing to voters directly.`
 	},
 	pangram_denied: {
 		headline: () => 'Alvarez office disputes AI detector score on rural hospital vote statement',
 		lead: (senatorParty) =>
-			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote for the Rural Hospital and Prescription Drug Cost Stabilization Act. After Pangram, an AI text detection tool, flagged the statement as 96% likely AI-generated, her office pushed back sharply.`,
+			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act. After Pangram, an AI text detection tool, flagged the statement as 96% likely AI-generated, her office pushed back sharply.`,
 		denialQuote:
 			'Our communications team wrote this statement ourselves. AI detectors routinely mislabel formal government writing as machine-generated, and this score is simply wrong.'
 	}
 };
+
+export const EXP2_MPL_ROWS = [
+	{
+		id: 'mpl_0',
+		priceDollars: 0,
+		reportKeep: '$2.00',
+		cashKeep: '$2.00',
+		reportLabel: 'Pangram audit report + $2.00',
+		cashLabel: 'No report + $2.00'
+	},
+	{
+		id: 'mpl_25',
+		priceDollars: 0.25,
+		reportKeep: '$1.75',
+		cashKeep: '$2.00',
+		reportLabel: 'Pangram audit report + $1.75',
+		cashLabel: 'Keep full $2.00'
+	},
+	{
+		id: 'mpl_75',
+		priceDollars: 0.75,
+		reportKeep: '$1.25',
+		cashKeep: '$2.00',
+		reportLabel: 'Pangram audit report + $1.25',
+		cashLabel: 'Keep full $2.00'
+	},
+	{
+		id: 'mpl_150',
+		priceDollars: 1.5,
+		reportKeep: '$0.50',
+		cashKeep: '$2.00',
+		reportLabel: 'Pangram audit report + $0.50',
+		cashLabel: 'Keep full $2.00'
+	}
+] as const;
 
 export const EXP2_MANIP_PARTY_OPTIONS: OptionItem[] = [
 	{ value: 'Democratic', label: 'Democratic' },
@@ -527,7 +527,6 @@ export function generateAssignment(): RandomAssignment {
 		'politician',
 		'staffer',
 		'lobbyist',
-		'civil_servant',
 		'ai_human_review',
 		'ai_autonomous'
 	];
