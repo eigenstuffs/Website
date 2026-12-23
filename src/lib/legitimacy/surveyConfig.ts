@@ -52,6 +52,8 @@ export const EXP1_DOMAINS: Record<
 		nounCap: string;
 		accountabilityTarget: string;
 		headline: string;
+		articleHeadline: string;
+		articleLead: string;
 		setup: string;
 		excerptHeader: string;
 		excerptBody: string[];
@@ -62,6 +64,9 @@ export const EXP1_DOMAINS: Record<
 		nounCap: 'Reply',
 		accountabilityTarget: 'commitment',
 		headline: 'A member of Congress replies to a constituent',
+		articleHeadline: 'Miller pledges action on summer outages and rising electric bills',
+		articleLead:
+			'Following a wave of summer blackouts and higher household utility bills, a constituent wrote to Representative Daniel Miller’s office asking what Congress plans to do. His office sent back a formal reply outlining his work on the Energy Committee.',
 		setup:
 			'Last month, a resident wrote to Representative Daniel Miller’s office about rising electric bills and summer power outages. His office sent back this official letter:',
 		excerptHeader: 'Office of Representative Daniel Miller',
@@ -75,6 +80,9 @@ export const EXP1_DOMAINS: Record<
 		nounCap: 'Bill',
 		accountabilityTarget: 'bill',
 		headline: 'A member of Congress introduces a federal bill',
+		articleHeadline: 'Miller introduces bill to cap emergency electric rate hikes',
+		articleLead:
+			'Following a wave of summer blackouts and higher household utility bills, Representative Daniel Miller introduced the Local Grid Reliability Act (H.R. 4812). The bill targets regional power utilities serving large residential areas.',
 		setup:
 			'Last month, Representative Daniel Miller introduced the Local Grid Reliability Act, a federal bill to cut summer power outages and limit sudden rate hikes. Here is a short excerpt:',
 		excerptHeader: 'H.R. 4812, Local Grid Reliability Act',
@@ -326,6 +334,53 @@ export const EXP2_SOURCE_META: Record<
 		subhead: () =>
 			'After Pangram flagged her statement as likely AI-written, her spokesperson said staff wrote it and called the detector unreliable.',
 		factLabel: 'Pangram flagged it as 96% likely AI, and her office denied it'
+	}
+};
+
+export const EXP2_MEDIA_COPY: Record<
+	Exp2Source,
+	{
+		headline: (senatorParty: PartyCode, opposingParty: PartyCode) => string;
+		lead: (senatorParty: PartyCode, opposingParty: PartyCode) => string;
+		socialHandle?: (opposingParty: PartyCode) => string;
+		socialName?: (opposingParty: PartyCode) => string;
+		socialMonogram?: (opposingParty: PartyCode) => string;
+		socialPost?: (senatorParty: PartyCode) => string;
+		denialQuote?: string;
+	}
+> = {
+	control: {
+		headline: () => 'Alvarez Backs Rural Hospital and Prescription Drug Cost Stabilization Act',
+		lead: () => ''
+	},
+	self_disclosure: {
+		headline: () => 'Alvarez Backs Rural Hospital and Prescription Drug Cost Stabilization Act',
+		lead: () => ''
+	},
+	pangram_independent: {
+		headline: () => 'Alvarez backs rural hospital bill as AI detector flags her vote statement',
+		lead: (senatorParty) =>
+			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act. Separately, a review using Pangram, an AI text detection tool, flagged the official statement as likely AI-generated.`
+	},
+	pangram_partisan_attack: {
+		headline: () => 'Alvarez Backs Rural Hospital and Prescription Drug Cost Stabilization Act',
+		lead: () => '',
+		socialName: (opposingParty) =>
+			opposingParty === 'Republican'
+				? 'Senate Republican Rapid Response'
+				: 'Senate Democratic Rapid Response',
+		socialHandle: (opposingParty) =>
+			opposingParty === 'Republican' ? '@SenateGOPWatch' : '@SenateDemWatch',
+		socialMonogram: (opposingParty) => (opposingParty === 'Republican' ? 'R' : 'D'),
+		socialPost: (senatorParty) =>
+			`We ran ${senatorParty} Sen. Patricia Alvarez’s latest statement on rural hospitals through Pangram’s AI detector. Result: 96% AI-generated. Voters deserve to hear from their senator, not a chatbot.`
+	},
+	pangram_denied: {
+		headline: () => 'Alvarez office disputes AI detector score on rural hospital vote statement',
+		lead: (senatorParty) =>
+			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote for the Rural Hospital and Prescription Drug Cost Stabilization Act. After Pangram, an AI text detection tool, flagged the statement as 96% likely AI-generated, her office pushed back sharply.`,
+		denialQuote:
+			'Our communications team wrote this statement ourselves. AI detectors routinely mislabel formal government writing as machine-generated, and this score is simply wrong.'
 	}
 };
 

@@ -11,7 +11,7 @@
 		EXP1_TAX_WTP_OPTIONS,
 		EXP2_MANIP_PARTY_OPTIONS,
 		EXP2_MANIP_SOURCE_OPTIONS,
-		EXP2_SOURCE_META,
+		EXP2_MEDIA_COPY,
 		EXP2_STATEMENT,
 		GENDER_OPTIONS,
 		INTEREST_OPTIONS,
@@ -76,6 +76,7 @@
 	let congressTrustBase = $state('');
 
 	// Step 3: Experiment 1 outcomes
+	let exp1PolicySupport = $state('');
 	let exp1Scores = $state<Record<string, string>>({
 		exp1_legitimacy: '',
 		exp1_representation: '',
@@ -90,6 +91,7 @@
 	let attentionCheck = $state('');
 
 	// Step 5: Experiment 2 (Pangram / Umpire Test)
+	let exp2PolicySupport = $state('');
 	let exp2AiProb = $state(50);
 	let exp2AiProbTouched = $state(false);
 	let exp2DetectorAccuracy = $state('');
@@ -124,7 +126,8 @@
 	const exp1DomainInfo = $derived(EXP1_DOMAINS[assignment.exp1_domain]);
 	const exp1DrafterInfo = $derived(EXP1_DRAFTER_TEXT[assignment.exp1_drafter][assignment.exp1_domain]);
 	const exp2PartyInfo = $derived(resolveExp2Party(assignment, pidBase, pidLean));
-	const exp2SourceMeta = $derived(EXP2_SOURCE_META[assignment.exp2_source]);
+	const exp2Media = $derived(EXP2_MEDIA_COPY[assignment.exp2_source]);
+	const exp2PartyAbbrev = $derived(exp2PartyInfo.senatorParty === 'Democratic' ? 'D' : 'R');
 	const orderedExp1ManipOptions = $derived(
 		assignment.exp1_manip_order
 			.map((val) => EXP1_MANIP_OPTIONS.find((o) => o.value === val))
@@ -235,6 +238,7 @@
 			if (!politicalInterest) missing.push('politicalInterest');
 			if (!congressTrustBase) missing.push('congressTrustBase');
 		} else if (step === 3) {
+			if (!exp1PolicySupport) missing.push('exp1PolicySupport');
 			for (const item of EXP1_LIKERT_ITEMS) {
 				if (!exp1Scores[item.id]) missing.push(item.id);
 			}
@@ -243,6 +247,7 @@
 			if (!localNewsFreq) missing.push('localNewsFreq');
 			if (!attentionCheck) missing.push('attentionCheck');
 		} else if (step === 5) {
+			if (!exp2PolicySupport) missing.push('exp2PolicySupport');
 			if (!exp2AiProbTouched) missing.push('exp2AiProb');
 			if (isPangramArm && !exp2DetectorAccuracy) missing.push('exp2DetectorAccuracy');
 			if (isPangramArm && !exp2DetectorNeutrality) missing.push('exp2DetectorNeutrality');
@@ -337,6 +342,7 @@
 				congress_trust_base: congressTrustBase ? Number(congressTrustBase) : null
 			},
 			exp1: {
+				policy_support: exp1PolicySupport ? Number(exp1PolicySupport) : null,
 				legitimacy: Number(exp1Scores.exp1_legitimacy) || null,
 				representation: Number(exp1Scores.exp1_representation) || null,
 				accountability: Number(exp1Scores.exp1_accountability) || null,
@@ -358,6 +364,7 @@
 				manip_party_pass: exp2ManipParty === exp2PartyInfo.senatorParty,
 				manip_source: exp2ManipSource,
 				manip_source_pass: exp2ManipSource === assignment.exp2_source,
+				policy_support: exp2PolicySupport ? Number(exp2PolicySupport) : null,
 				ai_prob_estimate: exp2AiProb,
 				ai_prob_touched: exp2AiProbTouched,
 				detector_accuracy: exp2DetectorAccuracy ? Number(exp2DetectorAccuracy) : null,
@@ -470,10 +477,10 @@
 </script>
 
 <svelte:head>
-	<title>{STEP_TITLES[step]} | Public Opinion Study on Government Communication</title>
+	<title>{STEP_TITLES[step]} | Public Opinion Study on Congress and Policy News</title>
 	<meta
 		name="description"
-		content="Academic public opinion study examining how Americans evaluate government communication and legislative drafting."
+		content="Academic public opinion study examining how Americans evaluate Congress, policy proposals, and news coverage."
 	/>
 </svelte:head>
 
@@ -548,7 +555,7 @@
 	<div class="survey-container">
 		<header class="survey-header">
 			<div class="header-row">
-				<span class="study-name">Public Opinion Study on Government Communication</span>
+				<span class="study-name">Public Opinion Study on Congress and Policy News</span>
 				<span class="step-label">Page {step + 1} of {TOTAL_STEPS}</span>
 			</div>
 			<progress
@@ -575,8 +582,8 @@
 				<form onsubmit={handleSubmit} novalidate>
 					<h1 tabindex="-1" bind:this={headingEl}>Welcome to the study</h1>
 					<p class="lead">
-						This study asks for your views on how elected officials communicate with the public and
-						write legislation. It takes about 8 to 10 minutes to complete.
+						This study asks for your views on how Congress handles policy issues and communicates
+						with the public. It takes about 8 to 10 minutes to complete.
 					</p>
 					<div class="info-box">
 						<p>
@@ -850,41 +857,129 @@
 				</form>
 			{:else if step === 2}
 				<form onsubmit={handleSubmit} novalidate>
-					<h1 tabindex="-1" bind:this={headingEl}>{exp1DrafterInfo.headline}</h1>
-					<p class="intro">
-						Please read the summary and short excerpt below carefully. On the next page, we will ask
-						what you think about how this {exp1DomainInfo.noun} was produced.
+					<p class="stimulus-prompt">
+						Please read the short news report and official document below. We will ask for your
+						views on the next page.
 					</p>
 
-					<dl class="fact-grid" aria-label="Key facts about this document">
-						<div class="fact-row">
-							<dt>Official</dt>
-							<dd>Representative Daniel Miller</dd>
-						</div>
-						<div class="fact-row">
-							<dt>Document</dt>
-							<dd>{exp1DomainInfo.nounCap} ({exp1DomainInfo.excerptHeader})</dd>
-						</div>
-						<div class="fact-row fact-row-highlight">
-							<dt>Drafted by</dt>
-							<dd><strong>{exp1DrafterInfo.whoValue}</strong></dd>
-						</div>
-						<div class="fact-row fact-row-highlight">
-							<dt>Reviewed by Rep. Miller</dt>
-							<dd><strong>{exp1DrafterInfo.reviewValue}</strong></dd>
-						</div>
-					</dl>
+					<article class="news-article" aria-label="News report from The Heartland Dispatch">
+						<header class="news-masthead">
+							<span class="masthead-name">The Heartland Dispatch</span>
+							<span class="masthead-date">October 14, 2026</span>
+						</header>
 
-					<p class="vignette-setup">{exp1DomainInfo.setup}</p>
+						<h1 class="article-title" tabindex="-1" bind:this={headingEl}>
+							{exp1DomainInfo.articleHeadline}
+						</h1>
+						<p class="article-byline">By Hannah Kowalski, Washington Bureau</p>
 
-					<article class="document-card" aria-label="Official congressional text excerpt">
-						<p class="document-header">{exp1DomainInfo.excerptHeader}</p>
-						{#each exp1DomainInfo.excerptBody as para}
-							<p>{para}</p>
-						{/each}
+						<figure class="editorial-figure">
+							<img
+								src="/legitimacy/rep-miller-editorial.png"
+								alt="Representative Daniel Miller speaking at a community energy forum"
+								class="editorial-img"
+							/>
+							<figcaption class="editorial-caption">
+								Rep. Daniel Miller speaks to residents at a district energy forum last month. Photo
+								courtesy of The Heartland Dispatch.
+							</figcaption>
+						</figure>
+
+						<p class="article-body">{exp1DomainInfo.articleLead}</p>
+						<p class="article-body">
+							<strong>How the {exp1DomainInfo.noun} was written:</strong>
+							{exp1DrafterInfo.disclosure}
+						</p>
 					</article>
 
-					<p class="process-confirmation">{exp1DrafterInfo.disclosure}</p>
+					{#if assignment.exp1_domain === 'constituent_reply'}
+						<article class="letterhead-card" aria-label="Official congressional constituent letter">
+							<div class="letterhead-top">
+								<img
+									src="/legitimacy/capitol-seal.png"
+									alt="Engraved U.S. Capitol dome emblem"
+									class="capitol-seal"
+								/>
+								<p class="letterhead-org">Congress of the United States</p>
+								<p class="letterhead-chamber">House of Representatives</p>
+								<p class="letterhead-office">Office of Representative Daniel Miller</p>
+							</div>
+							<div class="letterhead-body">
+								<p class="letter-date">October 9, 2026</p>
+								<p>Dear Neighbor,</p>
+								{#each exp1DomainInfo.excerptBody as para}
+									<p>{para}</p>
+								{/each}
+								<div class="letter-signoff">
+									<p>Sincerely,</p>
+									<svg
+										class="signature-svg"
+										viewBox="0 0 220 48"
+										role="img"
+										aria-label="Signature of Daniel Miller"
+									>
+										<path
+											d="M12 34 C18 10, 32 8, 28 32 C27 38, 36 33, 42 26 C46 21, 52 29, 58 26 C64 23, 68 29, 75 24 C81 20, 86 28, 92 25 C98 22, 102 10, 106 32 C108 38, 118 28, 126 24 C132 21, 134 30, 140 27 C146 24, 151 12, 154 32 C156 36, 163 14, 166 31 C168 35, 174 26, 180 26 C185 26, 188 30, 194 25 C199 21, 205 23, 212 21"
+											fill="none"
+											stroke="#1e3552"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+										/>
+									</svg>
+									<p class="letter-signer">Daniel Miller</p>
+									<p class="letter-signer-title">Member of Congress</p>
+								</div>
+							</div>
+						</article>
+					{:else}
+						<article class="gpo-bill-card" aria-label="Excerpt from federal bill H.R. 4812">
+							<div class="gpo-header">
+								<p class="gpo-congress">119th Congress, 2d Session</p>
+								<p class="gpo-number">H. R. 4812</p>
+								<p class="gpo-desc">
+									To improve regional electric grid reliability and require advance notice before
+									emergency residential rate surcharges.
+								</p>
+								<hr class="gpo-double-rule" />
+								<p class="gpo-short-title">Local Grid Reliability Act</p>
+							</div>
+							<ol class="gpo-lines">
+								<li>
+									<span class="gpo-line-num" aria-hidden="true">1</span>
+									<span><strong>SEC. 102. RELIABILITY BENCHMARKS.</strong></span>
+								</li>
+								<li>
+									<span class="gpo-line-num" aria-hidden="true">2</span>
+									<span>Large electric utilities shall publish county-level outage</span>
+								</li>
+								<li>
+									<span class="gpo-line-num" aria-hidden="true">3</span>
+									<span>reports four times a year and file an annual plan to</span>
+								</li>
+								<li>
+									<span class="gpo-line-num" aria-hidden="true">4</span>
+									<span>upgrade their local power grid.</span>
+								</li>
+								<li class="gpo-spacer">
+									<span class="gpo-line-num" aria-hidden="true">5</span>
+									<span><strong>SEC. 103. EMERGENCY RATE SURCHARGES.</strong></span>
+								</li>
+								<li>
+									<span class="gpo-line-num" aria-hidden="true">6</span>
+									<span>A utility may not add an emergency rate hike above</span>
+								</li>
+								<li>
+									<span class="gpo-line-num" aria-hidden="true">7</span>
+									<span>5 percent to home bills without 30 days of public notice</span>
+								</li>
+								<li>
+									<span class="gpo-line-num" aria-hidden="true">8</span>
+									<span>and a review of past upkeep spending.</span>
+								</li>
+							</ol>
+						</article>
+					{/if}
 
 					<div class="actions">
 						<button type="submit" class="btn-primary" enterkeyhint="next">
@@ -896,9 +991,45 @@
 				<form onsubmit={handleSubmit} novalidate>
 					<h1 tabindex="-1" bind:this={headingEl}>Your view of this {exp1DomainInfo.noun}</h1>
 					<p class="intro">
-						Thinking about the scenario you just read involving Representative Daniel Miller’s
-						{exp1DomainInfo.noun}, please answer the questions below.
+						Thinking about the news report and {exp1DomainInfo.noun} you just read, please answer
+						the questions below.
 					</p>
+
+					<div class="question-box" class:error-box={isInvalid('exp1PolicySupport')}>
+						<fieldset class="question-fieldset">
+							<legend>
+								First, how much do you support or oppose Representative Miller’s push to address
+								summer power outages and cap emergency utility rate hikes?
+							</legend>
+							<div class="scale-endpoints" aria-hidden="true">
+								<span>1 = Strongly oppose</span>
+								<span class="endpoint-high">7 = Strongly support</span>
+							</div>
+							<div class="likert-grid">
+								{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
+									<label class="likert-cell" for="exp1pol-{num}">
+										<input
+											type="radio"
+											id="exp1pol-{num}"
+											name="exp1PolicySupport"
+											value={num}
+											bind:group={exp1PolicySupport}
+											onchange={() => clearFieldError('exp1PolicySupport')}
+											required
+										/>
+										<span>
+											{num}
+											{#if num === '1'}
+												<span class="visually-hidden">(Strongly oppose)</span>
+											{:else if num === '7'}
+												<span class="visually-hidden">(Strongly support)</span>
+											{/if}
+										</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
 					{#each EXP1_LIKERT_ITEMS as item}
 						<div class="question-box" class:error-box={isInvalid(item.id)}>
@@ -1031,88 +1162,216 @@
 				</form>
 			{:else if step === 5}
 				<form onsubmit={handleSubmit} novalidate>
-					<header class="news-brief-header">
-						<h1 tabindex="-1" bind:this={headingEl}>
-							{exp2SourceMeta.headline(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
-						</h1>
-						<div class="news-meta-bar">
-							<span
-								class="party-pill"
-								class:party-dem={exp2PartyInfo.senatorParty === 'Democratic'}
-								class:party-rep={exp2PartyInfo.senatorParty === 'Republican'}
-							>
-								{exp2PartyInfo.senatorParty} Senator
-							</span>
-							<span class="meta-item">{EXP2_STATEMENT.senatorName}</span>
-							<span class="meta-fact">{exp2SourceMeta.factLabel}</span>
-						</div>
-						<p class="news-subhead">
-							{exp2SourceMeta.subhead(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
-						</p>
-					</header>
+					<p class="stimulus-prompt">
+						Please review the Senate item below. We will ask for your views right after.
+					</p>
 
-					<article class="document-card" aria-label="Official Senate press statement">
-						<p class="document-header">
-							Office of {EXP2_STATEMENT.senatorName} ({exp2PartyInfo.senatorParty})
-						</p>
-						{#each EXP2_STATEMENT.excerpt as para}
-							<p>{para}</p>
-						{/each}
-						{#if assignment.exp2_source === 'self_disclosure'}
-							<div class="doc-disclosure-box">
-								<p>
-									<strong>Official disclosure:</strong> Senator Alvarez’s office used an AI writing
-									tool to draft almost all of this statement.
-								</p>
-							</div>
-						{/if}
-					</article>
-
-					{#if assignment.exp2_source === 'pangram_partisan_attack'}
-						<div class="news-note">
-							<p>
-								<strong>Campaign response:</strong> {exp2PartyInfo.opposingParty} Party leaders
-								circulated an analysis of Senator Alvarez’s statement from Pangram, an AI text
-								detection tool, arguing that her office relied on software instead of writing to
-								voters directly.
-							</p>
-						</div>
-					{/if}
-
-					{#if isPangramArm}
-						<section class="pangram-card" aria-label="Pangram AI text analysis report">
-							<div class="pangram-top">
-								<div>
-									<p class="pangram-title">Pangram text analysis report</p>
-									<p class="pangram-sub">
-										{#if assignment.exp2_source === 'pangram_partisan_attack'}
-											Software estimate circulated by {exp2PartyInfo.opposingParty} Party leaders
-										{:else}
-											Software estimate of AI writing probability
-										{/if}
+					{#if assignment.exp2_source === 'control' || assignment.exp2_source === 'self_disclosure'}
+						<article class="press-release-card" aria-label="Official U.S. Senate press release">
+							<div class="pr-header">
+								<img
+									src="/legitimacy/capitol-seal.png"
+									alt="Engraved U.S. Capitol dome emblem"
+									class="capitol-seal-sm"
+								/>
+								<div class="pr-header-text">
+									<p class="pr-chamber">United States Senate</p>
+									<p class="pr-office">
+										Office of {EXP2_STATEMENT.senatorName} ({exp2PartyAbbrev})
 									</p>
 								</div>
-								<span class="pangram-score">96% likely AI</span>
+								<span
+									class="party-pill"
+									class:party-dem={exp2PartyInfo.senatorParty === 'Democratic'}
+									class:party-rep={exp2PartyInfo.senatorParty === 'Republican'}
+								>
+									{exp2PartyInfo.senatorParty}
+								</span>
 							</div>
-							<div class="pangram-meter" aria-hidden="true">
-								<div class="pangram-fill" style="inline-size: 96%;"></div>
-							</div>
-							<p class="pangram-caption">
-								Pangram is a software tool that scans writing patterns to estimate whether a text
-								was written by a human or generated by an AI model.
-							</p>
-						</section>
-					{/if}
 
-					{#if assignment.exp2_source === 'pangram_denied'}
-						<div class="denial-note">
-							<p>
-								<strong>Response from Senator Alvarez’s office:</strong> A spokesperson rejected the
-								Pangram score, stating that the senator’s communications team wrote the statement and
-								that AI detection tools often mislabel formal government writing as AI.
+							<p class="pr-meta">For immediate release, November 3, 2026</p>
+							<h1 class="pr-title" tabindex="-1" bind:this={headingEl}>
+								{exp2Media.headline(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
+							</h1>
+
+							<figure class="editorial-figure">
+								<img
+									src="/legitimacy/sen-alvarez-editorial.png"
+									alt="Senator Patricia Alvarez speaking to reporters in a Capitol corridor"
+									class="editorial-img"
+								/>
+								<figcaption class="editorial-caption">
+									Sen. Patricia Alvarez ({exp2PartyAbbrev}) speaks to reporters on Capitol Hill.
+								</figcaption>
+							</figure>
+
+							<div class="pr-body">
+								{#each EXP2_STATEMENT.excerpt as para}
+									<p>{para}</p>
+								{/each}
+							</div>
+
+							{#if assignment.exp2_source === 'self_disclosure'}
+								<div class="doc-disclosure-box">
+									<p>
+										<strong>Office disclosure:</strong> An AI writing tool was used to draft almost
+										all of this statement.
+									</p>
+								</div>
+							{/if}
+						</article>
+					{:else if assignment.exp2_source === 'pangram_independent' || assignment.exp2_source === 'pangram_denied'}
+						<article class="news-article" aria-label="Capitol Wire news report">
+							<header class="news-masthead">
+								<span class="masthead-name">Capitol Wire</span>
+								<span class="masthead-date">November 3, 2026</span>
+							</header>
+
+							<h1 class="article-title" tabindex="-1" bind:this={headingEl}>
+								{exp2Media.headline(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
+							</h1>
+							<p class="article-byline">By David Chen, Capitol Reporter</p>
+
+							<figure class="editorial-figure">
+								<img
+									src="/legitimacy/sen-alvarez-editorial.png"
+									alt="Senator Patricia Alvarez speaking to reporters in a Capitol corridor"
+									class="editorial-img"
+								/>
+								<figcaption class="editorial-caption">
+									Sen. Patricia Alvarez ({exp2PartyAbbrev}) addresses reporters outside the Senate
+									chamber.
+								</figcaption>
+							</figure>
+
+							<p class="article-body">
+								{exp2Media.lead(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
 							</p>
+
+							<figure class="pangram-figure">
+								<img
+									src="/legitimacy/pangram-report.png"
+									alt="Pangram AI text detection dashboard showing 96% AI-Generated and 4% Human on Senator Alvarez’s statement"
+									class="pangram-img"
+								/>
+								<figcaption class="editorial-caption">
+									Pangram analysis of Sen. Patricia Alvarez’s official vote statement.
+								</figcaption>
+							</figure>
+
+							{#if assignment.exp2_source === 'pangram_denied'}
+								<blockquote class="pull-quote">
+									<p>“{exp2Media.denialQuote}”</p>
+									<footer>Spokesperson for Sen. Patricia Alvarez ({exp2PartyAbbrev})</footer>
+								</blockquote>
+							{/if}
+
+							<div class="statement-reference">
+								<p class="statement-ref-label">
+									Excerpt from Sen. Alvarez’s ({exp2PartyAbbrev}) official statement
+								</p>
+								{#each EXP2_STATEMENT.excerpt as para}
+									<p>{para}</p>
+								{/each}
+							</div>
+						</article>
+					{:else if assignment.exp2_source === 'pangram_partisan_attack'}
+						<h1 class="visually-hidden" tabindex="-1" bind:this={headingEl}>
+							Campaign response regarding {exp2PartyInfo.senatorParty} Senator Patricia Alvarez
+						</h1>
+
+						<article class="social-card" aria-label="Social media post from opposing party account">
+							<header class="social-header">
+								<div
+									class="social-avatar"
+									class:avatar-rep={exp2PartyInfo.opposingParty === 'Republican'}
+									class:avatar-dem={exp2PartyInfo.opposingParty === 'Democratic'}
+									aria-hidden="true"
+								>
+									{exp2Media.socialMonogram?.(exp2PartyInfo.opposingParty)}
+								</div>
+								<div class="social-author">
+									<p class="social-name">
+										{exp2Media.socialName?.(exp2PartyInfo.opposingParty)}
+									</p>
+									<p class="social-handle">
+										{exp2Media.socialHandle?.(exp2PartyInfo.opposingParty)}
+										<span class="social-time">2h</span>
+									</p>
+								</div>
+							</header>
+
+							<p class="social-body">
+								{exp2Media.socialPost?.(exp2PartyInfo.senatorParty)}
+							</p>
+
+							<figure class="social-media-wrap">
+								<img
+									src="/legitimacy/pangram-report.png"
+									alt="Pangram AI text detection dashboard showing 96% AI-Generated and 4% Human on Senator Alvarez’s statement"
+									class="pangram-img"
+								/>
+							</figure>
+
+							<div class="social-metrics" aria-hidden="true">
+								<span>418 Replies</span>
+								<span>1.9K Reposts</span>
+								<span>6.4K Likes</span>
+							</div>
+						</article>
+
+						<div class="social-ref-card">
+							<img
+								src="/legitimacy/sen-alvarez-editorial.png"
+								alt="Senator Patricia Alvarez speaking to reporters in a Capitol corridor"
+								class="social-ref-thumb"
+							/>
+							<div class="social-ref-body">
+								<p class="statement-ref-label">
+									Original statement: Office of Sen. Patricia Alvarez ({exp2PartyAbbrev})
+								</p>
+								{#each EXP2_STATEMENT.excerpt as para}
+									<p>{para}</p>
+								{/each}
+							</div>
 						</div>
 					{/if}
+
+					<div class="question-box" class:error-box={isInvalid('exp2PolicySupport')}>
+						<fieldset class="question-fieldset">
+							<legend>
+								First, how much do you support or oppose the Rural Hospital and Prescription Drug
+								Cost Stabilization Act itself?
+							</legend>
+							<div class="scale-endpoints" aria-hidden="true">
+								<span>1 = Strongly oppose</span>
+								<span class="endpoint-high">7 = Strongly support</span>
+							</div>
+							<div class="likert-grid">
+								{#each ['1', '2', '3', '4', '5', '6', '7'] as num}
+									<label class="likert-cell" for="exp2pol-{num}">
+										<input
+											type="radio"
+											id="exp2pol-{num}"
+											name="exp2PolicySupport"
+											value={num}
+											bind:group={exp2PolicySupport}
+											onchange={() => clearFieldError('exp2PolicySupport')}
+											required
+										/>
+										<span>
+											{num}
+											{#if num === '1'}
+												<span class="visually-hidden">(Strongly oppose)</span>
+											{:else if num === '7'}
+												<span class="visually-hidden">(Strongly support)</span>
+											{/if}
+										</span>
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					</div>
 
 					<div class="question-box slider-group" class:error-box={isInvalid('exp2AiProb')}>
 						<label class="slider-label" for="exp2-ai-prob">
@@ -1931,9 +2190,480 @@
 		outline-offset: 2px;
 	}
 
+	.stimulus-prompt {
+		color: var(--muted);
+		font-size: 0.95rem;
+		margin-block-end: 1.1rem;
+	}
+
+	/* Editorial news article card (Heartland Dispatch / Capitol Wire) */
+	.news-article {
+		background: #ffffff;
+		border: 1px solid #c9c6bd;
+		border-radius: 6px;
+		padding: clamp(1.25rem, 3.5vw, 2rem);
+		margin-block-end: 1.4rem;
+	}
+
+	.news-masthead {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.5rem 1rem;
+		padding-block-end: 0.65rem;
+		margin-block-end: 1rem;
+		border-block-end: 2px solid #1c1b18;
+	}
+
+	.masthead-name {
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: 1.25rem;
+		font-weight: 700;
+		letter-spacing: -0.01em;
+		color: #1c1b18;
+	}
+
+	.masthead-date {
+		font-size: 0.875rem;
+		color: var(--muted);
+	}
+
+	.article-title {
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: clamp(1.375rem, 3vw, 1.75rem);
+		font-weight: 700;
+		line-height: 1.22;
+		letter-spacing: -0.015em;
+		color: #141311;
+		margin: 0 0 0.5rem;
+	}
+
+	.article-byline {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: #3d3b36;
+		margin: 0 0 1.1rem;
+	}
+
+	.editorial-figure,
+	.pangram-figure {
+		margin: 0 0 1.2rem;
+	}
+
+	.editorial-img {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		border-radius: 4px;
+		border: 1px solid #d5d2c9;
+	}
+
+	.pangram-img {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		border-radius: 6px;
+		border: 1px solid #cfd5dd;
+	}
+
+	.editorial-caption {
+		font-size: 0.85rem;
+		line-height: 1.45;
+		color: var(--muted);
+		margin-block-start: 0.45rem;
+	}
+
+	.article-body {
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: 1.03rem;
+		line-height: 1.65;
+		color: #1f1e1b;
+		margin: 0 0 1rem;
+	}
+
+	.article-body:last-child {
+		margin-block-end: 0;
+	}
+
+	/* Official congressional letterhead */
+	.letterhead-card {
+		background: #fcfbf8;
+		border: 1px solid #bab6aa;
+		border-radius: 4px;
+		padding: clamp(1.5rem, 4vw, 2.25rem);
+		margin-block-end: 1.4rem;
+		font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+		color: #1d1c1a;
+	}
+
+	.letterhead-top {
+		text-align: center;
+		padding-block-end: 1rem;
+		margin-block-end: 1.25rem;
+		border-block-end: 1px solid #b5beca;
+	}
+
+	.capitol-seal {
+		display: block;
+		inline-size: 4.5rem;
+		block-size: 4.5rem;
+		margin: 0 auto 0.55rem;
+		object-fit: contain;
+	}
+
+	.capitol-seal-sm {
+		inline-size: 3.25rem;
+		block-size: 3.25rem;
+		object-fit: contain;
+		flex-shrink: 0;
+	}
+
+	.letterhead-org {
+		font-size: 1rem;
+		font-weight: 700;
+		color: #1a2f4b;
+		margin: 0 0 0.1rem;
+	}
+
+	.letterhead-chamber {
+		font-size: 0.9375rem;
+		color: #1a2f4b;
+		margin: 0 0 0.15rem;
+	}
+
+	.letterhead-office {
+		font-size: 0.875rem;
+		color: var(--muted);
+		margin: 0;
+	}
+
+	.letterhead-body {
+		font-size: 1rem;
+		line-height: 1.68;
+	}
+
+	.letter-date {
+		font-size: 0.925rem;
+		color: var(--muted);
+		margin-block-end: 1rem;
+	}
+
+	.letter-signoff {
+		margin-block-start: 1.35rem;
+	}
+
+	.letter-signoff p {
+		margin-block-end: 0.25rem;
+	}
+
+	.signature-svg {
+		display: block;
+		inline-size: 11rem;
+		block-size: 2.4rem;
+		margin: 0.2rem 0 0.15rem;
+	}
+
+	.letter-signer {
+		font-weight: 700;
+		color: #1c1b18;
+	}
+
+	.letter-signer-title {
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+
+	/* Congress.gov / GPO bill style excerpt */
+	.gpo-bill-card {
+		background: #fdfcfa;
+		border: 1px solid #b5b2a8;
+		border-radius: 4px;
+		padding: clamp(1.35rem, 3.5vw, 2.15rem);
+		margin-block-end: 1.4rem;
+		font-family: Georgia, 'Times New Roman', serif;
+		color: #171614;
+	}
+
+	.gpo-header {
+		text-align: center;
+		margin-block-end: 1.15rem;
+	}
+
+	.gpo-congress {
+		font-size: 0.9rem;
+		color: var(--muted);
+		margin: 0 0 0.35rem;
+	}
+
+	.gpo-number {
+		font-size: 1.35rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		margin: 0 0 0.55rem;
+	}
+
+	.gpo-desc {
+		font-size: 0.95rem;
+		max-inline-size: 30rem;
+		margin: 0 auto 0.8rem;
+		line-height: 1.5;
+	}
+
+	.gpo-double-rule {
+		border: 0;
+		border-block-start: 3px double #44423d;
+		margin: 0 0 0.75rem;
+	}
+
+	.gpo-short-title {
+		font-size: 1.05rem;
+		font-weight: 700;
+		margin: 0;
+	}
+
+	.gpo-lines {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		font-size: 0.98rem;
+		line-height: 1.75;
+	}
+
+	.gpo-lines li {
+		display: grid;
+		grid-template-columns: 2rem minmax(0, 1fr);
+		gap: 0.75rem;
+		align-items: baseline;
+	}
+
+	.gpo-lines li.gpo-spacer {
+		margin-block-start: 0.7rem;
+	}
+
+	.gpo-line-num {
+		font-size: 0.85rem;
+		color: #6b6860;
+		text-align: end;
+		user-select: none;
+	}
+
+	/* Official U.S. Senate press release card */
+	.press-release-card {
+		background: #fcfbf8;
+		border: 1px solid #bab6aa;
+		border-radius: 6px;
+		padding: clamp(1.35rem, 3.5vw, 2.1rem);
+		margin-block-end: 1.5rem;
+	}
+
+	.pr-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.85rem;
+		padding-block-end: 0.9rem;
+		margin-block-end: 1rem;
+		border-block-end: 1px solid #c5cbd4;
+	}
+
+	.pr-header-text {
+		flex: 1 1 12rem;
+	}
+
+	.pr-chamber {
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: 1.05rem;
+		font-weight: 700;
+		color: #1a2f4b;
+		margin: 0;
+	}
+
+	.pr-office {
+		font-size: 0.9rem;
+		color: var(--muted);
+		margin: 0.1rem 0 0;
+	}
+
+	.pr-meta {
+		font-size: 0.875rem;
+		color: var(--muted);
+		margin: 0 0 0.5rem;
+	}
+
+	.pr-title {
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: clamp(1.25rem, 2.6vw, 1.55rem);
+		font-weight: 700;
+		line-height: 1.28;
+		color: #161513;
+		margin: 0 0 1.05rem;
+	}
+
+	.pr-body {
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: 1.02rem;
+		line-height: 1.66;
+		color: #1f1e1b;
+	}
+
+	/* Pull-quote denial block (uniform hairline border, no left lip) */
+	.pull-quote {
+		margin: 1.25rem 0;
+		padding: 1.1rem 1.25rem;
+		background: #f5f4f0;
+		border: 1px solid #c9c6bd;
+		border-radius: 6px;
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: 1.02rem;
+		line-height: 1.58;
+		color: #1c1b18;
+	}
+
+	.pull-quote p {
+		margin: 0 0 0.5rem;
+	}
+
+	.pull-quote footer {
+		font-family:
+			-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--muted);
+	}
+
+	.statement-reference {
+		margin-block-start: 1.25rem;
+		padding: 1rem 1.15rem;
+		background: #f8f7f4;
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		font-size: 0.94rem;
+		color: #2f2d29;
+	}
+
+	.statement-ref-label {
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--muted);
+		margin: 0 0 0.55rem;
+	}
+
+	/* Opposing-party social media card */
+	.social-card {
+		background: #ffffff;
+		border: 1px solid #cfd5dd;
+		border-radius: 12px;
+		padding: 1.15rem 1.25rem;
+		margin-block-end: 1.1rem;
+	}
+
+	.social-header {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-block-end: 0.75rem;
+	}
+
+	.social-avatar {
+		inline-size: 2.75rem;
+		block-size: 2.75rem;
+		border-radius: 999px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: 700;
+		font-size: 1.1rem;
+		color: #ffffff;
+		flex-shrink: 0;
+	}
+
+	.avatar-rep {
+		background: #8c2d2d;
+	}
+
+	.avatar-dem {
+		background: #1d4e6f;
+	}
+
+	.social-author {
+		min-inline-size: 0;
+	}
+
+	.social-name {
+		font-weight: 700;
+		font-size: 0.98rem;
+		color: #111827;
+		line-height: 1.25;
+		margin: 0;
+	}
+
+	.social-handle {
+		font-size: 0.875rem;
+		color: #536471;
+		margin: 0.1rem 0 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.social-time {
+		color: #6b7280;
+	}
+
+	.social-body {
+		font-size: 1.03rem;
+		line-height: 1.5;
+		color: #0f1419;
+		margin: 0 0 0.85rem;
+	}
+
+	.social-media-wrap {
+		margin: 0 0 0.8rem;
+	}
+
+	.social-metrics {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.35rem;
+		padding-block-start: 0.65rem;
+		border-block-start: 1px solid #e5e7eb;
+		font-size: 0.85rem;
+		color: #536471;
+	}
+
+	.social-ref-card {
+		display: flex;
+		gap: 1rem;
+		align-items: flex-start;
+		background: #f8f7f4;
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		padding: 1rem 1.1rem;
+		margin-block-end: 1.5rem;
+	}
+
+	.social-ref-thumb {
+		inline-size: 6rem;
+		block-size: 4.5rem;
+		object-fit: cover;
+		border-radius: 4px;
+		border: 1px solid var(--border);
+		flex-shrink: 0;
+	}
+
+	.social-ref-body {
+		font-size: 0.92rem;
+		line-height: 1.55;
+		color: #2f2d29;
+		min-inline-size: 0;
+	}
+
+	.social-ref-body p:last-child {
+		margin-block-end: 0;
+	}
+
 	.info-box,
-	.news-note,
-	.denial-note,
 	.debrief-box,
 	.score-box {
 		background: var(--surface-soft);
@@ -1943,104 +2673,18 @@
 		margin-block-end: 1.35rem;
 	}
 
-	.fact-grid {
-		background: var(--surface-tint);
-		border: 1px solid #b8cddb;
-		border-radius: 6px;
-		margin: 0 0 1.4rem;
-		padding: 0;
-		overflow: clip;
-	}
-
-	.fact-row {
-		display: grid;
-		grid-template-columns: minmax(9.5rem, 12.5rem) minmax(0, 1fr);
-		gap: 0.4rem 1rem;
-		align-items: baseline;
-		padding: 0.8rem 1.1rem;
-	}
-
-	.fact-row + .fact-row {
-		border-block-start: 1px solid #cddce7;
-	}
-
-	.fact-row-highlight {
-		background: #e3edf4;
-	}
-
-	.fact-row dt {
-		font-size: 0.9rem;
-		font-weight: 500;
-		color: #2f4b5e;
-		margin: 0;
-	}
-
-	.fact-row dd {
-		margin: 0;
-		color: var(--ink);
-	}
-
-	.vignette-setup {
-		color: var(--ink);
-		margin-block-end: 1rem;
-	}
-
-	.document-card {
-		background: #fcfbf8;
-		border: 1px solid var(--border-strong);
-		border-radius: 6px;
-		padding: 1.35rem 1.5rem;
-		margin-block: 1.25rem;
-	}
-
-	.document-header {
-		font-weight: 600;
-		color: var(--ink);
-		padding-block-end: 0.75rem;
-		margin-block-end: 0.9rem;
-		border-block-end: 1px solid var(--border);
-	}
-
 	.doc-disclosure-box {
-		margin-block-start: 1.1rem;
-		padding: 0.95rem 1.1rem;
-		background: #edf3f7;
-		border: 1px solid #b8cddb;
+		margin-block-start: 1.15rem;
+		padding: 0.9rem 1.05rem;
+		background: #eef2f6;
+		border: 1px solid #b8c5d4;
 		border-radius: 6px;
 		color: var(--ink);
+		font-size: 0.9375rem;
 	}
 
 	.doc-disclosure-box p {
 		margin: 0;
-	}
-
-	.process-confirmation {
-		color: var(--ink);
-		font-size: 1rem;
-		padding: 0.95rem 1.15rem;
-		background: var(--surface-soft);
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		margin-block: 1.1rem 1.35rem;
-	}
-
-	.news-brief-header {
-		padding-block-end: 1.15rem;
-		margin-block-end: 1.25rem;
-		border-block-end: 1px solid var(--border);
-	}
-
-	.news-brief-header h1 {
-		margin-block-end: 0.75rem;
-	}
-
-	.news-meta-bar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 0.75rem;
-		margin-block-end: 0.85rem;
-		font-size: 0.9rem;
 	}
 
 	.party-pill {
@@ -2062,28 +2706,6 @@
 		background: #8c2d2d;
 	}
 
-	.meta-item {
-		font-weight: 600;
-		color: var(--ink);
-	}
-
-	.meta-fact {
-		display: inline-flex;
-		align-items: center;
-		padding: 0.2rem 0.65rem;
-		border-radius: 999px;
-		background: var(--surface-soft);
-		border: 1px solid var(--border);
-		color: var(--muted);
-		font-size: 0.875rem;
-		line-height: 1.25;
-	}
-
-	.news-subhead {
-		color: var(--muted);
-		margin: 0;
-	}
-
 	.section-divider {
 		border: 0;
 		border-block-start: 1px solid var(--border);
@@ -2100,64 +2722,6 @@
 
 	.manip-intro {
 		margin-block-end: 1.15rem;
-	}
-
-	.pangram-card {
-		background: var(--surface-tint);
-		border: 1px solid #b8cddb;
-		border-radius: 6px;
-		padding: 1.2rem 1.35rem;
-		margin-block: 1.25rem;
-	}
-
-	.pangram-top {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.75rem;
-		margin-block-end: 0.8rem;
-	}
-
-	.pangram-title {
-		font-weight: 650;
-		color: var(--ink);
-		margin: 0;
-	}
-
-	.pangram-sub {
-		font-size: 0.875rem;
-		color: var(--muted);
-		margin: 0.1rem 0 0;
-	}
-
-	.pangram-score {
-		background: var(--accent);
-		color: var(--accent-ink);
-		font-weight: 650;
-		font-size: 0.9375rem;
-		padding: 0.35rem 0.75rem;
-		border-radius: 999px;
-	}
-
-	.pangram-meter {
-		block-size: 0.6rem;
-		background: #d3e0ea;
-		border-radius: 999px;
-		overflow: clip;
-		margin-block-end: 0.75rem;
-	}
-
-	.pangram-fill {
-		block-size: 100%;
-		background: var(--accent);
-		border-radius: 999px;
-	}
-
-	.pangram-caption {
-		font-size: 0.875rem;
-		color: var(--muted);
-		margin: 0;
 	}
 
 	.consent-row {
@@ -2613,9 +3177,13 @@
 			padding: 1rem 0.75rem 0;
 		}
 
-		.fact-row {
-			grid-template-columns: 1fr;
-			gap: 0.15rem;
+		.social-ref-card {
+			flex-direction: column;
+		}
+
+		.social-ref-thumb {
+			inline-size: 100%;
+			block-size: auto;
 		}
 
 		.likert-grid {
