@@ -1741,13 +1741,16 @@
 					</p>
 
 					{#each orderedQuizItems as item, idx}
+						{#if idx > 0}
+							<hr class="quiz-divider" />
+						{/if}
 						<section class="quiz-card" aria-label="Excerpt {idx + 1}">
 							<p class="quiz-context">Excerpt {idx + 1}: {item.context}</p>
 							<blockquote class="quiz-quote">{item.text}</blockquote>
 
 							<div class="question-box compact" class:error-box={isInvalid(`guess_${item.id}`)}>
 								<fieldset class="question-fieldset">
-									<legend>Was this excerpt written by a human or by AI?</legend>
+									<legend>Written by a human or by AI?</legend>
 									<div class="radio-grid-2">
 										<label class="radio-pill" for="guess-{item.id}-human">
 											<input
@@ -1779,7 +1782,7 @@
 
 							<div class="question-box compact" class:error-box={isInvalid(`conf_${item.id}`)}>
 								<fieldset class="question-fieldset">
-									<legend>How confident are you in that guess?</legend>
+									<legend>How confident are you?</legend>
 									<div class="radio-grid-3">
 										{#each [
 											{ value: 'guessing', label: 'Guessing' },
@@ -2376,8 +2379,8 @@
 	.statement-reference {
 		margin-block-start: 1.25rem;
 		padding: 1rem 1.15rem;
-		background: #f8f7f4;
-		border: 1px solid var(--border);
+		background: #f4f3ee;
+		border: 0;
 		border-radius: 6px;
 		font-size: 0.94rem;
 		color: #2f2d29;
@@ -2585,7 +2588,7 @@
 		gap: 0.5rem;
 		min-block-size: 48px;
 		padding: 0.6rem 0.75rem;
-		border: 1px solid var(--border);
+		border: 1px solid #dad7ce;
 		border-radius: 6px;
 		background: var(--surface);
 		font-size: 0.9375rem;
@@ -2777,28 +2780,43 @@
 		outline-offset: 4px;
 	}
 
+	.quiz-divider {
+		border: 0;
+		border-block-start: 1px solid var(--border);
+		margin-block: 1.85rem;
+	}
+
 	.quiz-card {
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		padding: 1.25rem;
-		margin-block-end: 1.35rem;
-		background: #fcfbf9;
+		border: 0;
+		background: transparent;
+		padding: 0;
+		margin: 0;
+	}
+
+	.quiz-card:last-of-type {
+		margin-block-end: 1.75rem;
 	}
 
 	.quiz-context {
 		font-size: 0.9rem;
 		font-weight: 600;
 		color: var(--muted);
-		margin-block-end: 0.55rem;
+		margin-block-end: 0.6rem;
 	}
 
 	.quiz-quote {
-		margin: 0 0 1rem;
-		padding: 0.95rem 1.1rem;
-		background: var(--surface);
-		border: 1px solid var(--border);
-		border-radius: 6px;
+		margin: 0 0 1.15rem;
+		padding: 1.05rem 1.2rem;
+		background: #f4f3ee;
+		border: 0;
+		border-radius: 8px;
 		color: var(--ink);
+		line-height: 1.65;
+	}
+
+	.quiz-card legend {
+		font-size: 0.95rem;
+		margin-block-end: 0.55rem;
 	}
 
 	textarea {
