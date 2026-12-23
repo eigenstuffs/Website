@@ -7,8 +7,9 @@
 	// :root[data-theme='name'], so only the active one applies.
 	import.meta.glob('$lib/themes/*.css', { eager: true });
 
-	/** The private notes app fills the viewport and brings its own chrome. */
-	$: isApp = $page.url.pathname.startsWith('/notes');
+	/** Standalone app routes fill the viewport with their own neutral chrome. */
+	$: isApp =
+		$page.url.pathname.startsWith('/notes') || $page.url.pathname.startsWith('/legitimacy');
 </script>
 
 <a class="skip-link" href="#main">Skip to content</a>
