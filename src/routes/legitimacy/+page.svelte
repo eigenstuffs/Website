@@ -389,8 +389,16 @@
 				policy_support: exp2PolicySupport ? Number(exp2PolicySupport) : null,
 				ai_prob_estimate: exp2AiProb,
 				ai_prob_touched: exp2AiProbTouched,
-				detector_accuracy: exp2DetectorAccuracy ? Number(exp2DetectorAccuracy) : null,
-				detector_neutrality: exp2DetectorNeutrality ? Number(exp2DetectorNeutrality) : null,
+				detector_accuracy:
+					exp2DetectorAccuracy && exp2DetectorAccuracy !== 'not_sure'
+						? Number(exp2DetectorAccuracy)
+						: null,
+				detector_accuracy_unsure: exp2DetectorAccuracy === 'not_sure',
+				detector_neutrality:
+					exp2DetectorNeutrality && exp2DetectorNeutrality !== 'not_sure'
+						? Number(exp2DetectorNeutrality)
+						: null,
+				detector_neutrality_unsure: exp2DetectorNeutrality === 'not_sure',
 				legitimacy: exp2Legitimacy ? Number(exp2Legitimacy) : null,
 				view_change: exp2ViewChange ? Number(exp2ViewChange) : null,
 				disclosure_law_support: exp2DisclosureLaw ? Number(exp2DisclosureLaw) : null,
@@ -937,21 +945,7 @@
 								{/each}
 								<div class="letter-signoff">
 									<p>Sincerely,</p>
-									<svg
-										class="signature-svg"
-										viewBox="0 0 220 48"
-										role="img"
-										aria-label="Signature of Daniel Miller"
-									>
-										<path
-											d="M12 34 C18 10, 32 8, 28 32 C27 38, 36 33, 42 26 C46 21, 52 29, 58 26 C64 23, 68 29, 75 24 C81 20, 86 28, 92 25 C98 22, 102 10, 106 32 C108 38, 118 28, 126 24 C132 21, 134 30, 140 27 C146 24, 151 12, 154 32 C156 36, 163 14, 166 31 C168 35, 174 26, 180 26 C185 26, 188 30, 194 25 C199 21, 205 23, 212 21"
-											fill="none"
-											stroke="#1e3552"
-											stroke-width="2"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-										/>
-									</svg>
+									<p class="letter-signature" aria-hidden="true">Daniel Miller</p>
 									<p class="letter-signer">Daniel Miller</p>
 									<p class="letter-signer-title">Member of Congress</p>
 								</div>
@@ -1022,10 +1016,7 @@
 
 					<div class="question-box" class:error-box={isInvalid('exp1PolicySupport')}>
 						<fieldset class="question-fieldset">
-							<legend>
-								First, how much do you support or oppose Representative Miller’s push to address
-								summer power outages and cap emergency utility rate hikes?
-							</legend>
+							<legend>{exp1DomainInfo.policySupportPrompt}</legend>
 							<div class="scale-endpoints" aria-hidden="true">
 								<span>1 = Strongly oppose</span>
 								<span class="endpoint-high">7 = Strongly support</span>
@@ -1194,7 +1185,7 @@
 					<article class="news-article" aria-label="Capitol Wire news report">
 						<header class="news-masthead">
 							<span class="masthead-name">Capitol Wire</span>
-							<span class="masthead-date">November 3, 2026</span>
+							<span class="masthead-date">September 15, 2026</span>
 						</header>
 
 						<h1 class="article-title" tabindex="-1" bind:this={headingEl}>
@@ -1434,6 +1425,18 @@
 										</label>
 									{/each}
 								</div>
+								<label class="unsure-row" for="dacc-unsure">
+									<input
+										type="radio"
+										id="dacc-unsure"
+										name="exp2DetectorAccuracy"
+										value="not_sure"
+										bind:group={exp2DetectorAccuracy}
+										onchange={() => clearFieldError('exp2DetectorAccuracy')}
+										required
+									/>
+									<span>Not sure (I do not know enough about this tool to judge)</span>
+								</label>
 							</fieldset>
 						</div>
 
@@ -1460,6 +1463,18 @@
 										</label>
 									{/each}
 								</div>
+								<label class="unsure-row" for="dneut-unsure">
+									<input
+										type="radio"
+										id="dneut-unsure"
+										name="exp2DetectorNeutrality"
+										value="not_sure"
+										bind:group={exp2DetectorNeutrality}
+										onchange={() => clearFieldError('exp2DetectorNeutrality')}
+										required
+									/>
+									<span>Not sure (I do not know enough about this tool to judge)</span>
+								</label>
 							</fieldset>
 						</div>
 					{/if}
@@ -1555,8 +1570,8 @@
 					<p class="intro">
 						If you are selected, you can spend part of your $2.00 bonus to receive a live
 						<strong>Pangram AI audit report</strong> scanning recent press releases from a randomly
-						chosen real U.S. senator of your preferred party (sent anonymously via your survey
-						platform ID), or keep the full $2.00.
+						chosen real U.S. senator from the party you choose below (sent anonymously via your
+						survey platform ID), or keep the full $2.00.
 					</p>
 
 					<div class="question-box" class:error-box={isInvalid('exp2AuditTarget')}>
@@ -2220,6 +2235,7 @@
 		block-size: 4.5rem;
 		margin: 0 auto 0.55rem;
 		object-fit: contain;
+		mix-blend-mode: multiply;
 	}
 
 	.letterhead-org {
@@ -2260,11 +2276,13 @@
 		margin-block-end: 0.25rem;
 	}
 
-	.signature-svg {
-		display: block;
-		inline-size: 11rem;
-		block-size: 2.4rem;
-		margin: 0.2rem 0 0.15rem;
+	.letter-signature {
+		font-family: 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', Georgia, serif;
+		font-style: italic;
+		font-size: 1.75rem;
+		line-height: 1.25;
+		color: #1e3552;
+		margin: 0.25rem 0 0.2rem;
 	}
 
 	.letter-signer {
@@ -2672,6 +2690,34 @@
 		inline-size: 1.1rem;
 		block-size: 1.1rem;
 		margin: 0;
+	}
+
+	.unsure-row {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		min-block-size: 44px;
+		margin-block-start: 0.5rem;
+		padding: 0.55rem 0.85rem;
+		border: 1px solid #dad7ce;
+		border-radius: 6px;
+		background: var(--surface);
+		font-size: 0.92rem;
+		color: var(--muted);
+		cursor: pointer;
+	}
+
+	.unsure-row:has(input:checked) {
+		border-color: var(--accent);
+		background: var(--surface-tint);
+		color: var(--ink);
+	}
+
+	.unsure-row input[type='radio'] {
+		inline-size: 1.1rem;
+		block-size: 1.1rem;
+		margin: 0;
+		flex-shrink: 0;
 	}
 
 	.slider-group {

@@ -53,6 +53,7 @@ export const EXP1_DOMAINS: Record<
 		headline: string;
 		articleHeadline: string;
 		articleLead: string;
+		policySupportPrompt: string;
 		setup: string;
 		excerptHeader: string;
 		excerptBody: string[];
@@ -66,6 +67,8 @@ export const EXP1_DOMAINS: Record<
 		articleHeadline: 'Miller pledges action on summer outages and rising electric bills',
 		articleLead:
 			'Following a wave of summer blackouts and higher household utility bills, a constituent wrote to Representative Daniel Miller’s office asking what Congress plans to do. His office sent back a formal reply outlining his work on the Energy Committee.',
+		policySupportPrompt:
+			'First, how much do you support or oppose Representative Miller’s push to make utility bills clearer and fund local grid upgrades?',
 		setup:
 			'Last month, a resident wrote to Representative Daniel Miller’s office about rising electric bills and summer power outages. His office sent back this official letter:',
 		excerptHeader: 'Office of Representative Daniel Miller',
@@ -79,9 +82,11 @@ export const EXP1_DOMAINS: Record<
 		nounCap: 'Bill',
 		accountabilityTarget: 'bill',
 		headline: 'A member of Congress introduces a federal bill',
-		articleHeadline: 'Miller introduces bill to cap emergency electric rate hikes',
+		articleHeadline: 'Miller introduces bill to curb emergency electric rate hikes',
 		articleLead:
 			'Following a wave of summer blackouts and higher household utility bills, Representative Daniel Miller introduced the Local Grid Reliability Act (H.R. 4812). The bill targets regional power utilities serving large residential areas.',
+		policySupportPrompt:
+			'First, how much do you support or oppose Representative Miller’s bill requiring utilities to post outage reports and give 30 days’ notice before emergency rate hikes?',
 		setup:
 			'Last month, Representative Daniel Miller introduced the Local Grid Reliability Act, a federal bill to cut summer power outages and limit sudden rate hikes. Here is a short excerpt:',
 		excerptHeader: 'H.R. 4812, Local Grid Reliability Act',
@@ -361,7 +366,7 @@ export const EXP2_MPL_ROWS = [
 		reportKeep: '$2.00',
 		cashKeep: '$2.00',
 		reportLabel: 'Pangram audit report + $2.00',
-		cashLabel: 'No report + $2.00'
+		cashLabel: 'Keep full $2.00 (no report)'
 	},
 	{
 		id: 'mpl_25',
@@ -404,8 +409,7 @@ export const EXP2_MANIP_SOURCE_OPTIONS: OptionItem[] = [
 	},
 	{
 		value: 'pangram_independent',
-		label:
-			'An independent AI detector (Pangram) flagged the statement as 96% likely AI, with no partisan attack or denial'
+		label: 'An independent AI detector (Pangram) flagged the statement as 96% likely AI'
 	},
 	{
 		value: 'pangram_partisan_attack',
@@ -425,28 +429,28 @@ export const QUIZ_EXCERPTS: QuizExcerpt[] = [
 		context: 'House floor tribute',
 		text: 'Mr. Speaker, I rise today to congratulate Coach Ray Morales of Valley View High School on his 400th career baseball win last Tuesday night. Anyone who has sat on those metal bleachers in April knows Ray spends just as much time fixing the infield chalk lines as he does calling pitches, and our town is lucky to have him.',
 		ground_truth: 'human',
-		note: 'Specific local details, conversational cadence, and concrete imagery typical of human staff drafts.'
+		note: 'Specific local details and everyday storytelling typical of a human writer.'
 	},
 	{
 		id: 'q_ai_1',
 		context: 'Senate press release',
 		text: 'Today marks a pivotal milestone in our shared commitment to fostering resilient communities and empowering working families. By bridging critical infrastructure gaps and championing forward-looking investments, this comprehensive initiative not only addresses immediate economic challenges but also lays a lasting foundation for sustainable growth across every corner of our state.',
 		ground_truth: 'ai',
-		note: 'Classic LLM phrasing: high-level abstractions, "not only X but also Y" framing, and "pivotal milestone / fostering / championing" vocabulary.'
+		note: 'Broad, polished buzzwords like "pivotal milestone" and "fostering resilient communities" are common in AI-generated drafts.'
 	},
 	{
 		id: 'q_human_2',
 		context: 'Committee hearing opening statement',
 		text: 'We held this same hearing two years ago and got three binders of promises from the agency. Since then, small bridge projects in my district are still waiting fourteen months for a single environmental sign-off. Before we talk about new grant programs, I want a plain answer on why the backlog got worse, not better.',
 		ground_truth: 'human',
-		note: 'Sharp, direct, concrete institutional complaint with plain verbs and specific numbers.'
+		note: 'Direct complaint with specific numbers and plain everyday wording.'
 	},
 	{
 		id: 'q_ai_2',
 		context: 'Constituent newsletter update',
 		text: 'Navigating the complexities of modern healthcare requires thoughtful collaboration and unwavering dedication to the people we serve. Together, we can harness innovative solutions to elevate care standards, safeguard vulnerable populations, and build a healthier, more equitable future for generations to come.',
 		ground_truth: 'ai',
-		note: 'Smooth, generic cadence with signature LLM lexical choices ("navigating the complexities", "unwavering dedication", "harness innovative solutions").'
+		note: 'Smooth, generic phrasing like "navigating the complexities" and "unwavering dedication" is a common AI writing pattern.'
 	}
 ];
 
