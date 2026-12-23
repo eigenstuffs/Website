@@ -1197,16 +1197,6 @@
 							<span class="masthead-date">November 3, 2026</span>
 						</header>
 
-						<div class="article-party-row">
-							<span
-								class="party-pill"
-								class:party-dem={exp2PartyInfo.senatorParty === 'Democratic'}
-								class:party-rep={exp2PartyInfo.senatorParty === 'Republican'}
-							>
-								{exp2PartyInfo.senatorParty} Senator
-							</span>
-						</div>
-
 						<h1 class="article-title" tabindex="-1" bind:this={headingEl}>
 							{exp2Media.headline(exp2PartyInfo.senatorParty, exp2PartyInfo.opposingParty)}
 						</h1>
@@ -2146,10 +2136,6 @@
 		color: var(--muted);
 	}
 
-	.article-party-row {
-		margin-block-end: 0.7rem;
-	}
-
 	.article-title {
 		font-family: Georgia, 'Times New Roman', serif;
 		font-size: clamp(1.375rem, 3vw, 1.75rem);
@@ -2445,25 +2431,6 @@
 
 	.doc-disclosure-box p {
 		margin: 0;
-	}
-
-	.party-pill {
-		display: inline-flex;
-		align-items: center;
-		padding: 0.25rem 0.7rem;
-		border-radius: 999px;
-		font-weight: 600;
-		font-size: 0.875rem;
-		line-height: 1.25;
-		color: #ffffff;
-	}
-
-	.party-dem {
-		background: #1d4e6f;
-	}
-
-	.party-rep {
-		background: #8c2d2d;
 	}
 
 	.section-divider {

@@ -321,27 +321,32 @@ export const EXP2_MEDIA_COPY: Record<
 	}
 > = {
 	control: {
-		headline: () => 'Alvarez backs rural hospital and prescription drug bill',
+		headline: (senatorParty) =>
+			`${senatorParty} Sen. Alvarez backs rural hospital and prescription drug bill`,
 		lead: (senatorParty) =>
 			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act.`
 	},
 	self_disclosure: {
-		headline: () => 'Alvarez backs rural hospital bill in AI-drafted vote statement',
+		headline: (senatorParty) =>
+			`${senatorParty} Sen. Alvarez backs rural hospital bill in AI-drafted statement`,
 		lead: (senatorParty) =>
 			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act. A disclosure note attached to her official release stated that her office used an AI writing tool to draft almost all of the statement.`
 	},
 	pangram_independent: {
-		headline: () => 'Alvarez backs rural hospital bill as AI detector flags vote statement',
+		headline: (senatorParty) =>
+			`AI detector flags ${senatorParty} Sen. Alvarez’s rural hospital vote statement`,
 		lead: (senatorParty) =>
 			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act. An independent review using Pangram, an AI text detection tool, flagged the official statement as 96% likely AI-generated.`
 	},
 	pangram_partisan_attack: {
-		headline: () => 'Opposing party flags Alvarez’s rural hospital statement with AI detector',
+		headline: (senatorParty, opposingParty) =>
+			`${opposingParty === 'Republican' ? 'Republicans' : 'Democrats'} flag ${senatorParty} Sen. Alvarez’s rural hospital statement with AI detector`,
 		lead: (senatorParty, opposingParty) =>
 			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act. ${opposingParty} Party leaders ran the statement through Pangram, an AI text detection tool, and circulated its 96% AI-generated score to argue her office relied on software instead of writing to voters directly.`
 	},
 	pangram_denied: {
-		headline: () => 'Alvarez office disputes AI detector score on rural hospital vote statement',
+		headline: (senatorParty) =>
+			`${senatorParty} Sen. Alvarez’s office disputes AI detector score on vote statement`,
 		lead: (senatorParty) =>
 			`${senatorParty} Senator Patricia Alvarez released a statement Tuesday explaining her vote in favor of the Rural Hospital and Prescription Drug Cost Stabilization Act. After Pangram, an AI text detection tool, flagged the statement as 96% likely AI-generated, her office pushed back sharply.`,
 		denialQuote:
