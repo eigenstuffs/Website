@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dev } from '$app/environment';
-import { getPassword, getSessionToken, isAuthenticated } from '$lib/server/auth';
+import { getPassword, getSessionToken, isAuthenticated, passwordMatches } from '$lib/server/auth';
 
 export const config = {
 	runtime: 'nodejs24.x'
@@ -24,7 +24,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		}, { status: 500 });
 	}
 
-	if (password !== storedPassword) {
+	if (!passwordMatches(password)) {
 		return json({ error: 'Invalid password' }, { status: 401 });
 	}
 
@@ -33,7 +33,8 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		httpOnly: true,
 		sameSite: 'strict',
 		secure: !dev,
-		maxAge: 60 * 60 * 24 * 7
+		// Longer than a week, so the Sunday to-do visit does not need a new login.
+		maxAge: 60 * 60 * 24 * 90
 	});
 
 	return json({ success: true });

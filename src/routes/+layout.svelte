@@ -8,8 +8,7 @@
 	import.meta.glob('$lib/themes/*.css', { eager: true });
 
 	/** Standalone app routes fill the viewport with their own neutral chrome. */
-	$: isApp =
-		$page.url.pathname.startsWith('/notes') || $page.url.pathname.startsWith('/legitimacy');
+	$: isApp = ['/notes', '/todo', '/legitimacy'].some((path) => $page.url.pathname.startsWith(path));
 </script>
 
 <a class="skip-link" href="#main">Skip to content</a>

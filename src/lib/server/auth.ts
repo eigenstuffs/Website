@@ -1,5 +1,5 @@
 import { env } from '$env/dynamic/private';
-import { createHash } from 'crypto';
+import { createHash, timingSafeEqual } from 'crypto';
 
 export function getEnv(key: string): string {
 	return env[key] || (typeof process !== 'undefined' ? process.env[key] : '') || '';
@@ -15,8 +15,18 @@ export function getSessionToken(): string {
 		.digest('hex');
 }
 
+const digest = (value: string) => createHash('sha256').update(value).digest();
+
+export function passwordMatches(attempt: unknown): boolean {
+	const password = getPassword();
+	return (
+		!!password && typeof attempt === 'string' && timingSafeEqual(digest(attempt), digest(password))
+	);
+}
+
+/** Always false when no password is set, so a missing env var never opens the private pages. */
 export function isAuthenticated(cookies: { get: (name: string) => string | undefined }): boolean {
-	return cookies.get('notes_session') === getSessionToken();
+	return !!getPassword() && cookies.get('notes_session') === getSessionToken();
 }
 
 export async function gistFetch(gistId: string, method: string = 'GET', body?: Record<string, unknown>) {

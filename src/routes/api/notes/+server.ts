@@ -1,164 +1,106 @@
-import { json } from '@sveltejs/kit';
+import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { isAuthenticated, gistFetch, getEnv } from '$lib/server/auth';
+import { isAuthenticated } from '$lib/server/auth';
+import { readFiles, writeFiles, type GistFiles } from '$lib/server/privateGist';
 
 export const config = {
 	runtime: 'nodejs24.x'
 };
 
-const META_FILENAME = '.notes-meta.json';
+/** Holds the tab order. Dotfiles are never listed as notes. */
+const META = '.notes-meta.json';
+/** GitHub does not keep empty files, so a blank note is stored as this. */
+const BLANK = '<!-- blank note -->';
 
-function notesGistFetch(method: string = 'GET', body?: Record<string, unknown>) {
-	return gistFetch(getEnv('GIST_ID'), method, body);
+function requireAuth(cookies: Parameters<typeof isAuthenticated>[0]) {
+	if (!isAuthenticated(cookies)) error(401, 'Unauthorized');
 }
 
-function parseMeta(content: string | undefined): Record<string, number> {
-	if (!content) return {};
+function requireName(value: unknown): string {
+	if (typeof value !== 'string' || !value || value.startsWith('.') || value.includes('/')) {
+		error(400, 'That name cannot be used');
+	}
+	return value;
+}
+
+/** Note filenames in tab order; any missing from the saved order go last. */
+function tabOrder(files: GistFiles): string[] {
+	let saved: unknown;
 	try {
-		const parsed = JSON.parse(content);
-		if (parsed && typeof parsed === 'object' && typeof parsed.updatedAt === 'object') {
-			return parsed.updatedAt as Record<string, number>;
-		}
-		return {};
+		saved = JSON.parse(files[META] ?? '{}').order;
 	} catch {
-		return {};
+		// A broken order file only costs the order.
 	}
+	const names = Object.keys(files).filter((name) => !name.startsWith('.'));
+	const order = Array.isArray(saved) ? saved.filter((name) => names.includes(name)) : [];
+	return [...order, ...names.filter((name) => !order.includes(name)).sort()];
 }
 
-async function loadMeta(): Promise<Record<string, number>> {
-	const res = await notesGistFetch();
-	if (!res.ok) return {};
-	const gist = await res.json();
-	const metaContent = gist.files?.[META_FILENAME]?.content;
-	return parseMeta(metaContent);
+const meta = (order: string[]) => ({ content: JSON.stringify({ order }, null, 2) });
+
+function requireUnused(files: GistFiles, name: string) {
+	const taken = Object.keys(files).some((file) => file.toLowerCase() === name.toLowerCase());
+	if (taken) error(409, 'A tab with that name already exists');
 }
 
-function buildMetaContent(updatedAt: Record<string, number>) {
-	return JSON.stringify({ updatedAt }, null, 2);
-}
-
-// GET - fetch all notes from the gist
 export const GET: RequestHandler = async ({ cookies }) => {
-	if (!isAuthenticated(cookies)) {
-		return json({ error: 'Unauthorized' }, { status: 401 });
-	}
-
-	const res = await notesGistFetch();
-	if (!res.ok) {
-		return json({ error: 'Failed to fetch notes' }, { status: 500 });
-	}
-
-	const gist = await res.json();
-	const metaUpdatedAt = parseMeta(gist.files?.[META_FILENAME]?.content);
-	const notes = Object.entries(gist.files || {})
-		.filter(([filename]) => filename !== META_FILENAME)
-		.map(([filename, file]: [string, { content?: string }]) => ({
-			filename,
-			content: (file as { content?: string }).content || '',
-			lastEdited: metaUpdatedAt[filename] || 0
-		}))
-		.sort((a, b) => b.lastEdited - a.lastEdited);
-
-	return json({ notes });
+	requireAuth(cookies);
+	const files = await readFiles();
+	const notes = tabOrder(files).map((filename) => ({
+		filename,
+		content: files[filename].trim() === BLANK ? '' : files[filename]
+	}));
+	return json({ notes }, { headers: { 'cache-control': 'no-store' } });
 };
 
-// POST - create a new note
+/** Create a blank note as the last tab. */
 export const POST: RequestHandler = async ({ request, cookies }) => {
-	if (!isAuthenticated(cookies)) {
-		return json({ error: 'Unauthorized' }, { status: 401 });
-	}
-
-	const { filename, content } = await request.json();
-	if (!filename) {
-		return json({ error: 'Filename is required' }, { status: 400 });
-	}
-
-	const updatedAt = await loadMeta();
-	updatedAt[filename] = Date.now();
-
-	const res = await notesGistFetch('PATCH', {
-		files: {
-			[filename]: {
-				content: content || `# ${filename.replace(/\.md$/, '')}\n`
-			},
-			[META_FILENAME]: {
-				content: buildMetaContent(updatedAt)
-			}
-		}
+	requireAuth(cookies);
+	const filename = requireName((await request.json()).filename);
+	const files = await readFiles();
+	requireUnused(files, filename);
+	await writeFiles({
+		[filename]: { content: BLANK },
+		[META]: meta([...tabOrder(files), filename])
 	});
-
-	if (!res.ok) {
-		return json({ error: 'Failed to create note' }, { status: 500 });
-	}
-
 	return json({ success: true });
 };
 
-// PUT - update a note (content and/or rename)
+/** Save a note's text. */
 export const PUT: RequestHandler = async ({ request, cookies }) => {
-	if (!isAuthenticated(cookies)) {
-		return json({ error: 'Unauthorized' }, { status: 401 });
-	}
-
-	const { filename, content, newFilename } = await request.json();
-	if (!filename) {
-		return json({ error: 'Filename is required' }, { status: 400 });
-	}
-
-	const fileUpdate: Record<string, string> = { content };
-	if (newFilename && newFilename !== filename) {
-		fileUpdate.filename = newFilename;
-	}
-
-	const updatedAt = await loadMeta();
-	const now = Date.now();
-	updatedAt[newFilename || filename] = now;
-	if (newFilename && newFilename !== filename) {
-		delete updatedAt[filename];
-	}
-
-	const res = await notesGistFetch('PATCH', {
-		files: {
-			[filename]: fileUpdate,
-			[META_FILENAME]: {
-				content: buildMetaContent(updatedAt)
-			}
-		}
-	});
-
-	if (!res.ok) {
-		return json({ error: 'Failed to update note' }, { status: 500 });
-	}
-
+	requireAuth(cookies);
+	const { filename, content } = await request.json();
+	if (typeof content !== 'string') error(400, 'Content is required');
+	await writeFiles({ [requireName(filename)]: { content: content.trim() ? content : BLANK } });
 	return json({ success: true });
 };
 
-// DELETE - remove a note from the gist
-export const DELETE: RequestHandler = async ({ request, cookies }) => {
-	if (!isAuthenticated(cookies)) {
-		return json({ error: 'Unauthorized' }, { status: 401 });
-	}
-
-	const { filename } = await request.json();
-	if (!filename) {
-		return json({ error: 'Filename is required' }, { status: 400 });
-	}
-
-	const updatedAt = await loadMeta();
-	delete updatedAt[filename];
-
-	const res = await notesGistFetch('PATCH', {
-		files: {
-			[filename]: null,
-			[META_FILENAME]: {
-				content: buildMetaContent(updatedAt)
-			}
-		}
+/** Rename a note, keeping its place among the tabs. */
+export const PATCH: RequestHandler = async ({ request, cookies }) => {
+	requireAuth(cookies);
+	const body = await request.json();
+	const filename = requireName(body.filename);
+	const newFilename = requireName(body.newFilename);
+	const files = await readFiles();
+	if (!(filename in files)) error(404, 'Note not found');
+	const { [filename]: _renamed, ...others } = files;
+	requireUnused(others, newFilename);
+	await writeFiles({
+		[filename]: { filename: newFilename },
+		[META]: meta(tabOrder(files).map((name) => (name === filename ? newFilename : name)))
 	});
+	return json({ success: true });
+};
 
-	if (!res.ok) {
-		return json({ error: 'Failed to delete note' }, { status: 500 });
+export const DELETE: RequestHandler = async ({ request, cookies }) => {
+	requireAuth(cookies);
+	const filename = requireName((await request.json()).filename);
+	const files = await readFiles();
+	if (filename in files) {
+		await writeFiles({
+			[filename]: null,
+			[META]: meta(tabOrder(files).filter((name) => name !== filename))
+		});
 	}
-
 	return json({ success: true });
 };
