@@ -20,6 +20,8 @@
 		"vite": "^6.0.3"
 	},
 	"dependencies": {
+		"@simplewebauthn/browser": "^14.2.0",
+		"@simplewebauthn/server": "^14.2.1",
 		"@tiptap/core": "^3.35.3",
 		"@tiptap/extension-image": "^3.35.3",
 		"@tiptap/extension-list": "^3.35.3",
